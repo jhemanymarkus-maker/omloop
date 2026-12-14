@@ -12,3 +12,4 @@ playwright-report/
 docs/voorbeelden/
 .vercel
 .env*
+previews/
