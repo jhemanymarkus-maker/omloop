@@ -27,6 +27,30 @@ const Label = ({ tekst }: { tekst: string }) => (
   <span className="rounded-full bg-white/15 px-3 py-1.5 text-[13px]">{tekst}</span>
 );
 
+// Eén regel in het rooster, als tijdlijn: begintijd | stip | omschrijving | duur.
+// Alle eerste regels hebben dezelfde hoogte (24 px), zodat tijd, titel en duur op één lijn staan.
+// Lijn en dwn blijven groot en opvallend (groot = wagendienst).
+function RoosterRij({ van, tot, duur, stip, titel, onder, groot = false, zacht = false }: {
+  van: string; tot: string; duur: string; stip: React.CSSProperties; titel: string; onder?: string; groot?: boolean; zacht?: boolean;
+}) {
+  return (
+    <div className="grid grid-cols-[3.25rem_1rem_minmax(0,1fr)_auto] gap-x-3">
+      <div className="tabular-nums">
+        <p className={`text-[15px] leading-6 font-semibold ${zacht ? "text-tekst-zacht" : ""}`}>{van}</p>
+        <p className="text-[13px] leading-5 text-tekst-zacht">{tot}</p>
+      </div>
+      <div className="relative flex justify-center">
+        <span aria-hidden="true" className="relative mt-[6px] size-3 rounded-full" style={stip} />
+      </div>
+      <div className="min-w-0">
+        <p className={groot ? "text-lg leading-6 font-bold" : `text-[15px] leading-6 ${zacht ? "font-medium" : "font-semibold"}`}>{titel}</p>
+        {onder && <p className="mt-0.5 text-[13px] leading-5 text-tekst-zacht">{onder}</p>}
+      </div>
+      <p className="text-[13px] leading-6 font-medium text-tekst-zacht tabular-nums">{duur}</p>
+    </div>
+  );
+}
+
 function RitRegel({ rit, dwn, locaties }: { rit: Rit; dwn: string; locaties: Locatiecode[] }) {
   const uitruk = isUitruk(rit);
   const route = uitruk
@@ -34,10 +58,10 @@ function RitRegel({ rit, dwn, locaties }: { rit: Rit; dwn: string; locaties: Loc
     : t.route(rit.vanHalte, rit.totHalte);
   return (
     <li className="flex flex-wrap items-baseline justify-between gap-x-3 py-2">
-      <span className="tabular-nums">
-        {minNaarTijd(rit.vanMin)} - {minNaarTijd(rit.totMin)}
+      <span className="text-[15px] font-medium tabular-nums">
+        {minNaarTijd(rit.vanMin)} – {minNaarTijd(rit.totMin)}
       </span>
-      <span className="font-display text-lg font-bold">{ritLabel(rit, dwn)}</span>
+      <span className="text-base font-bold">{ritLabel(rit, dwn)}</span>
       {(rit.vanHalte || rit.totHalte) && <span className="w-full text-sm text-tekst-zacht">{route}</span>}
       {uitruk && <span className="w-full text-sm font-semibold">{t.uitrukUitleg}</span>}
     </li>
@@ -58,26 +82,16 @@ function BlokInhoud({ blok, locaties, aanloopSoort }: { blok: BlokCompleet; loca
   const onderTekst = onder.filter(Boolean).join(" · ");
 
   return (
-    <div className="flex items-start gap-3">
-      <div className="w-[3.4em] shrink-0 text-sm tabular-nums">
-        <p className={`font-semibold ${wagen || aanloopSoort ? "" : "text-tekst-zacht"}`}>{minNaarTijd(blok.vanMin)}</p>
-        <p className="text-tekst-zacht">{minNaarTijd(blok.totMin)}</p>
-      </div>
-      <span
-        aria-hidden="true"
-        className="mt-1.5 size-3 shrink-0 rounded-full"
-        style={
-          blok.soort === "onbetaalde_pauze" ? { border: `3px solid ${BLOK_KLEUR[blok.soort]}` } : { background: BLOK_KLEUR[blok.soort] }
-        }
-      />
-      <div className="min-w-0 flex-1">
-        <p className={wagen ? "font-display text-xl leading-tight font-bold" : aanloopSoort ? "font-semibold" : "font-medium"}>
-          {wagen ? t.wagen(wagen.lijn, wagen.dwn) : aanloopSoort ? t.aanloopTitel[aanloopSoort] : nl.dienst.soorten[blok.soort]}
-        </p>
-        {onderTekst && <p className="text-sm text-tekst-zacht">{onderTekst}</p>}
-      </div>
-      <p className="shrink-0 text-sm text-tekst-zacht tabular-nums">{duurTekst(blokDuur(blok))}</p>
-    </div>
+    <RoosterRij
+      van={minNaarTijd(blok.vanMin)}
+      tot={minNaarTijd(blok.totMin)}
+      duur={duurTekst(blokDuur(blok))}
+      stip={blok.soort === "onbetaalde_pauze" ? { border: `3px solid ${BLOK_KLEUR[blok.soort]}` } : { background: BLOK_KLEUR[blok.soort] }}
+      titel={wagen ? t.wagen(wagen.lijn, wagen.dwn) : aanloopSoort ? t.aanloopTitel[aanloopSoort] : nl.dienst.soorten[blok.soort]}
+      groot={!!wagen}
+      zacht={!wagen && !aanloopSoort}
+      onder={onderTekst}
+    />
   );
 }
 
@@ -85,10 +99,10 @@ function BlokInhoud({ blok, locaties, aanloopSoort }: { blok: BlokCompleet; loca
 function AanloopRitRegel({ aanloop, locaties }: { aanloop: Aanloop; locaties: Locatiecode[] }) {
   return (
     <li className="flex flex-wrap items-baseline justify-between gap-x-3 py-2">
-      <span className="tabular-nums">
-        {minNaarTijd(aanloop.vanMin)} - {minNaarTijd(aanloop.totMin)}
+      <span className="text-[15px] font-medium tabular-nums">
+        {minNaarTijd(aanloop.vanMin)} – {minNaarTijd(aanloop.totMin)}
       </span>
-      <span className="font-display text-lg font-bold">{t.aanloopTitel[aanloop.soort]}</span>
+      <span className="text-base font-bold">{t.aanloopTitel[aanloop.soort]}</span>
       <span className="w-full text-sm text-tekst-zacht">{plaatsTekst(aanloop.locatie, locaties)}</span>
       <span className="w-full text-sm font-semibold">{t.aanloopUitleg[aanloop.soort]}</span>
     </li>
@@ -100,20 +114,14 @@ function AanloopBlok({ aanloop, locaties }: { aanloop: Aanloop; locaties: Locati
   const duur = aanloop.totMin >= aanloop.vanMin ? aanloop.totMin - aanloop.vanMin : aanloop.totMin + 1440 - aanloop.vanMin;
   return (
     <li className="py-3">
-      <div className="flex items-start gap-3">
-        <div className="w-[3.4em] shrink-0 text-sm tabular-nums">
-          <p className="font-semibold">{minNaarTijd(aanloop.vanMin)}</p>
-          <p className="text-tekst-zacht">{minNaarTijd(aanloop.totMin)}</p>
-        </div>
-        <span aria-hidden="true" className="mt-1.5 size-3 shrink-0 rounded-full" style={{ background: BLOK_KLEUR.aanlooptijd }} />
-        <div className="min-w-0 flex-1">
-          <p className="font-semibold">{t.aanloopTitel[aanloop.soort]}</p>
-          <p className="text-sm text-tekst-zacht">
-            {plaatsTekst(aanloop.locatie, locaties)} · {t.aanloopUitleg[aanloop.soort]}
-          </p>
-        </div>
-        <p className="shrink-0 text-sm text-tekst-zacht tabular-nums">{duurTekst(duur)}</p>
-      </div>
+      <RoosterRij
+        van={minNaarTijd(aanloop.vanMin)}
+        tot={minNaarTijd(aanloop.totMin)}
+        duur={duurTekst(duur)}
+        stip={{ background: BLOK_KLEUR.aanlooptijd }}
+        titel={t.aanloopTitel[aanloop.soort]}
+        onder={`${plaatsTekst(aanloop.locatie, locaties)} · ${t.aanloopUitleg[aanloop.soort]}`}
+      />
     </li>
   );
 }
@@ -135,7 +143,7 @@ function BlokRegel({
     <li className="py-3">
       <BlokInhoud blok={blok} locaties={locaties} aanloopSoort={aanloopSoort} />
       {ritten.length > 0 && (
-        <details className="mt-1">
+        <details className="mt-1 ml-[5.5rem]">
           <summary className={`${knopTekst} cursor-pointer`}>{t.rittenTonen(passagiersritten(ritten).length)}</summary>
           <ul className="divide-y divide-rand">
             {aanloop && <AanloopRitRegel aanloop={aanloop} locaties={locaties} />}
@@ -191,7 +199,7 @@ function Dienst({
       {/* Hoofdkaart: blauw = uren en rooster */}
       <Kaart kleur="blauw" groot>
         <p className="dot text-[min(3.5rem,12vw)] leading-none whitespace-nowrap">
-          {minNaarTijd(dienst.vanMin)}<span className="eenheid">→</span>{minNaarTijd(dienst.totMin)}
+          {minNaarTijd(dienst.vanMin)}<span className="pijl" aria-label="tot">→</span>{minNaarTijd(dienst.totMin)}
         </p>
 
         <div className="mt-4 flex flex-wrap gap-2">
@@ -207,7 +215,7 @@ function Dienst({
       <div className="mt-4 flex flex-col gap-4">
         {blokken.length > 0 && (
           <Kaart className="!py-2">
-            <ul className="divide-y divide-rand">
+            <ul className="tijdlijn">
               {blokken.map((blok) => (
                 <Fragment key={blok.id}>
                   {aanloop.startGat && aanloop.voorWagen.get(blok.id) === aanloop.startGat && (

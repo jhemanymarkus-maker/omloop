@@ -51,7 +51,7 @@ function DienstKaart({ huidig, nu, locaties }: { huidig: HuidigeDienst; nu: Nu; 
         </div>
 
         <p className="dot mt-4 text-[min(3.5rem,12vw)] leading-none whitespace-nowrap">
-          {minNaarTijd(dienst.vanMin)}<span className="eenheid">→</span>{minNaarTijd(dienst.totMin)}
+          {minNaarTijd(dienst.vanMin)}<span className="pijl" aria-label="tot">→</span>{minNaarTijd(dienst.totMin)}
         </p>
 
         <div className="mt-3 flex items-center justify-between gap-3">
@@ -94,7 +94,7 @@ function DagInfo({ datum, rij, laatste, locaties }: { datum: string; rij?: Berek
         <p className="text-tekst-zacht">{datumLang(dienst.datum)}</p>
         <div className="mt-1 flex items-center justify-between gap-3">
           <p className="dot text-[min(2rem,9vw)] leading-tight whitespace-nowrap">
-            {minNaarTijd(dienst.vanMin)}<span className="eenheid">→</span>{minNaarTijd(dienst.totMin)}
+            {minNaarTijd(dienst.vanMin)}<span className="pijl" aria-label="tot">→</span>{minNaarTijd(dienst.totMin)}
           </p>
           <IconPijlRechts aria-hidden="true" className="shrink-0 text-tekst-zacht" />
         </div>

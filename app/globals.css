@@ -251,3 +251,13 @@ body::after {
 
 /* Koppen strak gespatieerd, zoals in Orbit. */
 h1, h2 { letter-spacing: -0.025em; }
+
+/* Rooster als tijdlijn: één doorlopende dunne lijn door de stippen (x = tijdkolom 3,25rem + 0,75rem ruimte + 0,5rem). */
+.tijdlijn > li { position: relative; }
+.tijdlijn > li::before { content: ""; position: absolute; left: calc(4.5rem - 0.5px); top: 0; bottom: 0; width: 1px; background: var(--rand); }
+.tijdlijn > li:first-child::before { top: 1.25rem; }
+.tijdlijn > li:last-child::before { bottom: auto; height: 1.25rem; }
+.tijdlijn > li:only-child::before { display: none; }
+
+/* Pijl tussen twee grote tijden: midden op de regel, rustig, met ruimte. */
+.pijl { display: inline-block; font-size: 0.62em; font-weight: 500; opacity: 0.65; margin: 0 0.3em; transform: translateY(-0.12em); }
