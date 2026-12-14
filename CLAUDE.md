@@ -88,6 +88,14 @@ Alles wat per persoon verschilt is een instelling: uurloon, toeslagentabel, fees
 
 ## Ontwerp en interface
 
+**Stijl sinds 15 december 2026: "donkere glas-UI met dot-matrix cijfers"** (stijlgids van de opdrachtgever). Gaat boven de oude ontwerpafbeeldingen.
+- Basis bijna zwart (#050507), kaarten #121216 met rand wit 12% en lichtlijn bovenaan; hoeken 44 px (hoofdkaart), 32 px (kaart), 20 px (veld), knoppen als pil.
+- Kaartverlopen met vaste betekenis: roze = verdiensten, blauw = uren en rooster, oranje = maand en totalen, paars = scannen en acties (`Kaart kleur=...`). Tekst daarop altijd wit.
+- Cijfers en tijden in DotGothic16 (`.dot`, `DotBedrag`), de rest in Inter. Eenheid (€, u) klein naast het cijfer.
+- Eén accent #D9F23A, alleen voor selectie en voortgang. Hoofdknop = witte pil met zwarte tekst (licht: zwarte pil).
+- Onderbalk blijft 5 tabs (bevestigd 15 dec 2026), als zwevende glazen pil.
+- Lichte modus blijft bestaan: zelfde kaarten op een lichte achtergrond; accenttekst donker olijf (#4D5A00).
+
 - Simpel, zakelijk, rustig. Volg de opbouw van de ontwerpen; geen merken of logo's van de werkgever.
 - Licht en donker met eigen palet, als tokens: `--bg`, `--tekst`, `--primair`, `--rit`, `--pauze-betaald`, `--pauze-onbetaald`, `--overstap`, `--loop`, `--waarschuwing`. Contrast minimaal WCAG AA. Volgt standaard het toestel.
 - Alle teksten in `lib/i18n/nl.ts`. Notatie: 24-uurs, "wo 11 nov", `€ 114,23`.

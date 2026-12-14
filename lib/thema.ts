@@ -2,7 +2,7 @@ export type Thema = "systeem" | "licht" | "donker";
 
 export const THEMA_SLEUTEL = "omloop-thema";
 
-const KLEUR = { licht: "#f4f3ef", donker: "#0a0a0c" } as const;
+const KLEUR = { licht: "#f4f3ef", donker: "#050507" } as const;
 
 // Draait vóór de eerste weergave, zodat het scherm niet even wit flitst.
 export const themaStartScript = `(function(){try{var t=localStorage.getItem(${JSON.stringify(

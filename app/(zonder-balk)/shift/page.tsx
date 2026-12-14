@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Fragment, Suspense } from "react";
 import { knopPrimair, knopTekst, knopTweede, useVraag, VasteActies } from "@/components/Formulier";
 import { IconPijlRechts } from "@/components/Iconen";
-import { Kaart, LegeToestand, PaginaKop, Regel, Waarschuwingen } from "@/components/Onderdelen";
+import { DotBedrag, Kaart, LegeToestand, PaginaKop, Regel, Waarschuwingen } from "@/components/Onderdelen";
 import { BLOK_KLEUR, TijdBalk } from "@/components/TijdBalk";
 import { opslag } from "@/lib/db/repository";
 import { useGegevens } from "@/lib/db/useGegevens";
@@ -24,7 +24,7 @@ import { nl } from "@/lib/i18n/nl";
 const t = nl.shift;
 
 const Label = ({ tekst }: { tekst: string }) => (
-  <span className="rounded-full bg-vlak px-3 py-1.5 text-sm">{tekst}</span>
+  <span className="rounded-full bg-white/15 px-3 py-1.5 text-[13px]">{tekst}</span>
 );
 
 function RitRegel({ rit, dwn, locaties }: { rit: Rit; dwn: string; locaties: Locatiecode[] }) {
@@ -188,17 +188,20 @@ function Dienst({
     <>
       <PaginaKop titel={datumLang(dienst.datum)} terugNaar={terug} />
 
-      <p className="font-display text-[min(3rem,10.8vw)] leading-none font-bold whitespace-nowrap tabular-nums">
-        {minNaarTijd(dienst.vanMin)} <span className="text-tekst-zacht">→</span> {minNaarTijd(dienst.totMin)}
-      </p>
+      {/* Hoofdkaart: blauw = uren en rooster */}
+      <Kaart kleur="blauw" groot>
+        <p className="dot text-[min(3.5rem,12vw)] leading-none whitespace-nowrap">
+          {minNaarTijd(dienst.vanMin)}<span className="eenheid">→</span>{minNaarTijd(dienst.totMin)}
+        </p>
 
-      <div className="mt-4 flex flex-wrap gap-2">
-        <Label tekst={t.dienstKort(dienst.dienstnummer)} />
-        {dienst.opkomstlocatie && dienst.eindlocatie && <Label tekst={t.route(dienst.opkomstlocatie, dienst.eindlocatie)} />}
-        <Label tekst={t.lengteKort(duurTekst(dienst.dienstlengteMin))} />
-      </div>
+        <div className="mt-4 flex flex-wrap gap-2">
+          <Label tekst={t.dienstKort(dienst.dienstnummer)} />
+          {dienst.opkomstlocatie && dienst.eindlocatie && <Label tekst={t.route(dienst.opkomstlocatie, dienst.eindlocatie)} />}
+          <Label tekst={t.lengteKort(duurTekst(dienst.dienstlengteMin))} />
+        </div>
 
-      <TijdBalk blokken={blokken} />
+        <TijdBalk blokken={blokken} />
+      </Kaart>
       <Waarschuwingen lijst={controleerDienst(dienst, blokken)} />
 
       <div className="mt-4 flex flex-col gap-4">
@@ -231,7 +234,7 @@ function Dienst({
           </Kaart>
         )}
 
-        <Kaart>
+        <Kaart kleur="roze">
           <dl>
             <Regel
               label={t.basis(duurTekst(berekening.gewerkteMin), bedragTekst(Math.round(dienst.tarief.uurloon * 100)))}
@@ -244,7 +247,7 @@ function Dienst({
           </p>
           <div className="mt-2 flex flex-wrap items-baseline justify-between gap-x-3 border-t border-rand pt-3">
             <p className="font-semibold">{t.verwachtBruto}</p>
-            <p className="font-display text-[min(1.875rem,9vw)] font-bold text-geld tabular-nums">{bedragTekst(berekening.totaalCent)}</p>
+            <p className="text-[min(2.5rem,11vw)] leading-none"><DotBedrag cent={berekening.totaalCent} /></p>
           </div>
           <p className="text-sm text-tekst-zacht">{nl.verdiensten.schatting}</p>
           {berekening.loopMin > 0 && (

@@ -33,9 +33,9 @@ function Vak({
   opKies: () => void;
 }) {
   const nummer = Number(dag.datum.slice(8));
-  const vorm = `flex min-h-[5.25rem] w-full flex-col items-center gap-0.5 rounded-xl border pt-1.5 pb-1 ${
+  const vorm = `flex min-h-[5.25rem] w-full flex-col items-center gap-0.5 rounded-[20px] border bg-kaart pt-1.5 pb-1 ${
     vandaag ? "border-2 border-primair-tekst" : "border-rand"
-  } ${gekozen ? "outline-2 outline-offset-1 outline-tekst" : ""}`;
+  } ${gekozen ? "!border-primair !bg-primair text-op-primair [&_*]:!text-op-primair" : ""}`;
   const klein = "text-[min(0.6875rem,12px)] leading-tight";
   const eerste = dag.rij?.blokken.find((b) => b.wagendienst)?.wagendienst;
   const status = dagStatus(dag.datum, laatste);

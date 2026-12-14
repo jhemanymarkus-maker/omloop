@@ -37,7 +37,7 @@ function Vak({
   opKies: () => void;
 }) {
   const nummer = Number(dag.datum.slice(8));
-  const vorm = `flex min-h-[3.25rem] w-full flex-col items-center rounded-lg border pt-1 pb-0.5 ${
+  const vorm = `flex min-h-[3.25rem] w-full flex-col items-center rounded-2xl border pt-1 pb-0.5 ${
     vandaag ? "border-2 border-primair-tekst" : dag.binnenMaand ? "border-rand" : "border-transparent"
   }`;
   const kleine = "text-[min(0.625rem,11px)] leading-tight";
@@ -78,7 +78,7 @@ function Vak({
       onClick={opKies}
       aria-label={t.dagLabel(datumLang(dag.datum), status === "vrij" ? t.vrij : t.onbekend)}
       aria-pressed={gekozen}
-      className={`${vorm} ${gekozen ? "bg-vlak" : "bg-kaart"}`}
+      className={`indrukbaar ${vorm} ${gekozen ? "!border-primair bg-primair text-op-primair [&_*]:!text-op-primair" : "bg-kaart"}`}
       {...aria}
     >
       <span className={nummerStijl}>{nummer}</span>

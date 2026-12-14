@@ -32,8 +32,8 @@ function NavLink({ item, pad }: { item: Item; pad: string }) {
     <Link
       href={item.href}
       aria-current={actief ? "page" : undefined}
-      className={`flex min-h-[48px] min-w-0 flex-col items-center justify-center gap-0.5 rounded-2xl py-1 text-[min(0.6875rem,11px,3.4vw)] leading-tight font-medium whitespace-nowrap ${
-        actief ? "bg-vlak text-tekst" : "text-tekst-zacht"
+      className={`indrukbaar flex min-h-[48px] min-w-0 flex-col items-center justify-center gap-0.5 rounded-full py-1 text-[min(0.6875rem,11px,3.4vw)] leading-tight font-medium whitespace-nowrap ${
+        actief ? "bg-tekst/16 text-tekst" : "text-tekst-zacht"
       }`}
     >
       <item.Icon width={24} height={24} />
@@ -52,11 +52,11 @@ export function BottomNav() {
     // anders passen de vijf vakken niet meer naast elkaar.
     <div
       data-onderbalk
-      className="pointer-events-none fixed inset-x-0 bottom-0 z-10 bg-gradient-to-t from-bg from-70% to-transparent px-4 pt-6 pb-[calc(env(safe-area-inset-bottom)+0.75rem)]"
+      className="pointer-events-none fixed inset-x-0 bottom-0 z-10 bg-gradient-to-t from-bg from-60% to-transparent px-5 pt-6 pb-[calc(env(safe-area-inset-bottom)+1.25rem)]"
     >
       <nav
         aria-label={nl.nav.label}
-        className="pointer-events-auto mx-auto grid h-[var(--balk-hoogte)] max-w-md grid-cols-5 items-center rounded-[32px] border border-rand bg-kaart px-1 shadow-lg shadow-black/10"
+        className="glasrand pointer-events-auto mx-auto grid h-[var(--balk-hoogte)] max-w-md grid-cols-5 items-center rounded-full border border-rand bg-kaart/80 px-1.5 shadow-2xl shadow-black/30 backdrop-blur-xl"
       >
         {LINKS.map((item) => (
           <NavLink key={item.href} item={item} pad={pad} />
@@ -65,7 +65,7 @@ export function BottomNav() {
           type="button"
           onClick={openToevoegen}
           aria-label={nl.nav.toevoegen}
-          className="mx-auto grid size-[52px] place-items-center rounded-full bg-primair text-op-primair"
+          className="indrukbaar mx-auto grid size-[52px] place-items-center rounded-full bg-knop text-op-knop"
         >
           <IconPlus width={24} height={24} />
         </button>

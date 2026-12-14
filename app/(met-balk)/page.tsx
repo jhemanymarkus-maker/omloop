@@ -5,7 +5,7 @@ import { Beginscherm } from "@/components/Beginscherm";
 import { knopTekst } from "@/components/Formulier";
 import { useCallback, useState } from "react";
 import { IconPijlLinks, IconPijlRechts } from "@/components/Iconen";
-import { eenRegelStijl, Kaart, LegeToestand } from "@/components/Onderdelen";
+import { DotBedrag, eenRegelStijl, Kaart, LegeToestand } from "@/components/Onderdelen";
 import { TijdBalk } from "@/components/TijdBalk";
 import { ToevoegenKnop } from "@/components/ToevoegenKnop";
 import { WeekCarrousel } from "@/components/WeekStrook";
@@ -34,14 +34,15 @@ function DienstKaart({ huidig, nu, locaties }: { huidig: HuidigeDienst; nu: Nu; 
   const aanloop = eersteWagen && bepaalAanloop(dienst, blokken).voorWagen.get(eersteWagen.id);
 
   return (
-    <Kaart className="!p-0">
+    <Kaart kleur="blauw" groot className="!p-0">
       <Link
         href={`/shift?id=${dienst.id}&terug=/`}
         aria-label={t.dienstOpenen(datumLang(dienst.datum))}
-        className="block rounded-[1.75rem] p-5"
+        className="indrukbaar block rounded-[44px] p-[22px]"
       >
         <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-          <h2 className="text-sm font-bold tracking-wide text-primair-tekst uppercase">
+          <h2 className="flex items-center gap-2 text-[15px] font-medium">
+            {huidig.staat === "lopend" && <span aria-hidden className="size-2 rounded-full bg-primair" />}
             {huidig.staat === "lopend" ? t.nuBezig : t.volgendeDienst}
           </h2>
           <p className="text-sm text-tekst-zacht">
@@ -49,8 +50,8 @@ function DienstKaart({ huidig, nu, locaties }: { huidig: HuidigeDienst; nu: Nu; 
           </p>
         </div>
 
-        <p className="font-display mt-2 text-[min(3rem,10.8vw)] leading-none font-bold whitespace-nowrap tabular-nums">
-          {minNaarTijd(dienst.vanMin)} <span className="text-tekst-zacht">→</span> {minNaarTijd(dienst.totMin)}
+        <p className="dot mt-4 text-[min(3.5rem,12vw)] leading-none whitespace-nowrap">
+          {minNaarTijd(dienst.vanMin)}<span className="eenheid">→</span>{minNaarTijd(dienst.totMin)}
         </p>
 
         <div className="mt-3 flex items-center justify-between gap-3">
@@ -63,7 +64,7 @@ function DienstKaart({ huidig, nu, locaties }: { huidig: HuidigeDienst; nu: Nu; 
               </p>
             )}
           </div>
-          <IconPijlRechts aria-hidden="true" className="shrink-0 text-tekst-zacht" />
+          <span aria-hidden="true" className="grid size-11 shrink-0 place-items-center rounded-full bg-white/10"><IconPijlRechts /></span>
         </div>
 
         <TijdBalk blokken={blokken} />
@@ -88,12 +89,12 @@ function DagInfo({ datum, rij, laatste, locaties }: { datum: string; rij?: Berek
   const { dienst, blokken } = rij;
   const wagens = blokken.flatMap((b) => (b.wagendienst ? [nl.shift.wagen(b.wagendienst.lijn, b.wagendienst.dwn)] : []));
   return (
-    <Kaart className="mt-3 !p-0">
-      <Link href={`/shift?id=${dienst.id}&terug=/`} aria-label={t.dienstOpenen(datumLang(dienst.datum))} className="block rounded-[1.75rem] p-5">
+    <Kaart kleur="blauw" className="mt-3 !p-0">
+      <Link href={`/shift?id=${dienst.id}&terug=/`} aria-label={t.dienstOpenen(datumLang(dienst.datum))} className="indrukbaar block rounded-[32px] p-5">
         <p className="text-tekst-zacht">{datumLang(dienst.datum)}</p>
         <div className="mt-1 flex items-center justify-between gap-3">
-          <p className="font-display text-[min(1.875rem,9vw)] leading-tight font-bold whitespace-nowrap tabular-nums">
-            {minNaarTijd(dienst.vanMin)} <span className="text-tekst-zacht">→</span> {minNaarTijd(dienst.totMin)}
+          <p className="dot text-[min(2rem,9vw)] leading-tight whitespace-nowrap">
+            {minNaarTijd(dienst.vanMin)}<span className="eenheid">→</span>{minNaarTijd(dienst.totMin)}
           </p>
           <IconPijlRechts aria-hidden="true" className="shrink-0 text-tekst-zacht" />
         </div>
@@ -118,8 +119,8 @@ function Week({ rijen, nu, laatste, locaties }: { rijen: BerekendeDienst[]; nu: 
   };
   const verschuif = (stappen: number) => naarWeek(verschuifPeriode("week", datum, stappen));
   const knop = "grid size-11 shrink-0 place-items-center rounded-full";
-  const tegel = "min-w-[10rem] flex-1 rounded-[1.75rem] border border-rand bg-kaart p-4";
-  const getal = "font-display mt-1 text-[min(1.375rem,7vw)] leading-tight font-bold whitespace-nowrap tabular-nums";
+  const tegel = "min-w-[10rem] flex-1 rounded-[32px] border border-rand p-5";
+  const getal = "dot mt-3 text-[min(2.25rem,10vw)] leading-none whitespace-nowrap";
 
   return (
     <section aria-labelledby="week-titel">
@@ -152,14 +153,14 @@ function Week({ rijen, nu, laatste, locaties }: { rijen: BerekendeDienst[]; nu: 
         {gekozen && <DagInfo datum={gekozen} rij={rijen.find((r) => r.dienst.datum === gekozen)} laatste={laatste} locaties={locaties} />}
       </div>
       <div className="mt-3 flex flex-wrap gap-3" aria-live="polite">
-        <div className={tegel}>
-          <p className="text-sm text-tekst-zacht">{gekozen ? t.dagGewerkt(datumKort(gekozen)) : t.weekGewerkt}</p>
+        <div className={`${tegel} glasrand bg-kaart`}>
+          <p className="text-[15px] font-medium text-tekst-zacht">{gekozen ? t.dagGewerkt(datumKort(gekozen)) : t.weekGewerkt}</p>
           <p className={getal}>{duurTekst(totaal.gewerkteMin)}</p>
           <p className="text-sm text-tekst-zacht">{nl.overzicht.aantal(totaal.aantalDiensten)}</p>
         </div>
-        <div className={tegel}>
-          <p className="text-sm text-tekst-zacht">{gekozen ? t.dagBruto(datumKort(gekozen)) : t.weekBruto}</p>
-          <p className={`${getal} text-geld`}>{bedragTekst(totaal.totaalCent)}</p>
+        <div className={`${tegel} kaart-kleur kaart-roze`}>
+          <p className="text-[15px] font-medium">{gekozen ? t.dagBruto(datumKort(gekozen)) : t.weekBruto}</p>
+          <p className="mt-3 text-[min(2.25rem,10vw)] leading-none"><DotBedrag cent={totaal.totaalCent} /></p>
           <p className="text-sm text-tekst-zacht">{nl.verdiensten.schatting}</p>
         </div>
       </div>
@@ -203,7 +204,7 @@ export default function HomePagina() {
       <Beginscherm begroeting={begroeting(nu.minuten)} naam={naam} beroep={beroep} opnieuw={opnieuw} />
       <header className="mb-5">
         <p className="text-tekst-zacht">{datumLang(nu.datum)}</p>
-        <h1 className="font-display leading-tight font-semibold whitespace-nowrap" style={eenRegelStijl(groet, 2)}>
+        <h1 className="leading-tight font-semibold tracking-tight whitespace-nowrap" style={eenRegelStijl(groet, 2)}>
           {groet}
         </h1>
         {vandaag && rijen.length > 0 && <p className="mt-1 font-semibold">{vandaag}</p>}

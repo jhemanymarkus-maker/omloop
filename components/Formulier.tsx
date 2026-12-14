@@ -4,13 +4,13 @@ import { useEffect, useRef, useState, useId, type InputHTMLAttributes, type Reac
 import { nl } from "@/lib/i18n/nl";
 
 export const knopPrimair =
-  "flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-primair px-6 py-3 font-semibold text-op-primair";
+  "indrukbaar flex min-h-[52px] w-full items-center justify-center gap-2 rounded-full bg-knop px-6 py-3 font-semibold text-op-knop";
 export const knopTweede =
-  "flex min-h-12 w-full items-center justify-center gap-2 rounded-full border border-rand bg-kaart px-6 py-3 font-semibold text-tekst";
+  "indrukbaar glasrand flex min-h-[52px] w-full items-center justify-center gap-2 rounded-full border border-rand bg-glas px-6 py-3 font-semibold text-tekst";
 export const knopTekst =
   "inline-flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-xl px-2 font-semibold text-primair-tekst";
 export const invoerStijl =
-  "min-h-11 w-full min-w-0 rounded-xl border border-rand-veld bg-vlak px-3 py-2 text-base text-tekst placeholder:text-tekst-zacht";
+  "min-h-11 w-full min-w-0 rounded-[20px] border border-rand-veld bg-kaart px-4 py-2 text-base text-tekst placeholder:text-tekst-zacht focus:border-primair-tekst focus:outline-none focus:ring-2 focus:ring-primair/60";
 // Een datum is kort: het veld hoeft niet over de hele breedte.
 export const datumStijl = `${invoerStijl} max-w-[11rem]`;
 

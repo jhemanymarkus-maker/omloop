@@ -15,16 +15,22 @@
   --rand-veld: #8e8a7f;
   --tekst: #15151a;
   --tekst-zacht: #5f5f68;
-  --primair: #f5b342;
-  --op-primair: #1a1405;
-  --primair-tekst: #855600;
+  /* Stijl "donkere glas-UI" (stijlgids 15 dec 2026), lichte variant. */
+  --primair: #d9f23a; /* accent: alleen selectie en voortgang */
+  --op-primair: #0b0b0d;
+  --primair-tekst: #4d5a00;
+  --knop: #15151a; /* hoofdknop: donkere pil */
+  --op-knop: #ffffff;
+  --glas: rgb(0 0 0 / 0.05);
+  --licht-rand: rgb(255 255 255 / 0.7);
+  --stip: rgb(0 0 0 / 0.07);
   --geld: #0f7a56;
   --rit: #8a5a00;
   --pauze-betaald: #0d7350;
   --pauze-onbetaald: #64646d;
   --overstap: #5b48c4;
   --loop: #226898;
-  --waarschuwing: #a8430b;
+  --waarschuwing: #b3261e;
   --waarschuwing-vlak: #fdf0e4;
   --grafiek-basis: #2a79ad;
   --grafiek-toeslag: #b87400;
@@ -32,23 +38,28 @@
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #0a0a0c;
-  --kaart: #16161a;
-  --vlak: #26262c;
-  --rand: #2c2c33;
+  --bg: #050507;
+  --kaart: #121216;
+  --vlak: #1c1c22;
+  --rand: rgb(255 255 255 / 0.12);
   --rand-veld: #62626c;
-  --tekst: #f4f4f6;
-  --tekst-zacht: #a3a3ac;
-  --primair: #f5b342;
-  --op-primair: #1a1405;
-  --primair-tekst: #f5b342;
+  --tekst: #f5f5f7;
+  --tekst-zacht: #a1a1aa;
+  --primair: #d9f23a;
+  --op-primair: #0b0b0d;
+  --primair-tekst: #d9f23a;
+  --knop: #f5f5f7; /* hoofdknop: witte pil, zwarte tekst */
+  --op-knop: #050507;
+  --glas: rgb(255 255 255 / 0.08);
+  --licht-rand: rgb(255 255 255 / 0.25);
+  --stip: rgb(255 255 255 / 0.07);
   --geld: #5fd3a5;
   --rit: #f5b342;
   --pauze-betaald: #5fd3a5;
   --pauze-onbetaald: #85858f;
   --overstap: #a394f0;
   --loop: #6cb4e4;
-  --waarschuwing: #ffa875;
+  --waarschuwing: #ff7a7a;
   --waarschuwing-vlak: #33261c;
   --grafiek-basis: #4a9bd4;
   --grafiek-toeslag: #bf8218;
@@ -65,6 +76,9 @@
   --color-primair: var(--primair);
   --color-op-primair: var(--op-primair);
   --color-primair-tekst: var(--primair-tekst);
+  --color-knop: var(--knop);
+  --color-op-knop: var(--op-knop);
+  --color-glas: var(--glas);
   --color-geld: var(--geld);
   --color-rit: var(--rit);
   --color-pauze-betaald: var(--pauze-betaald);
@@ -74,7 +88,8 @@
   --color-waarschuwing: var(--waarschuwing);
   --color-waarschuwing-vlak: var(--waarschuwing-vlak);
   --font-sans: var(--font-inter), system-ui, sans-serif;
-  --font-display: var(--font-space-grotesk), var(--font-inter), system-ui, sans-serif;
+  --font-display: var(--font-inter), system-ui, sans-serif;
+  --font-dot: var(--font-dot-gothic), ui-monospace, monospace;
 }
 
 /*
@@ -171,3 +186,49 @@ dialog.blad::backdrop {
 .laden-teken { animation: laden-in 0.2s ease-out 0.3s both; }
 @keyframes laden-in { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .laden-teken { animation: none; } .laden-teken .animate-spin { animation: none; } }
+
+/* ============================================================
+   Stijlgids 15 dec 2026: kaartverlopen, dot-matrix cijfers, glas.
+   Kaartkleuren hebben een vaste betekenis:
+   roze = verdiensten, blauw = uren en rooster, oranje = maand en totalen, paars = scannen en acties.
+   Tekst op deze kaarten is altijd wit (minstens 4,5:1).
+   ============================================================ */
+:root {
+  --kaart-roze: linear-gradient(170deg, #b8448f 0%, #5c1a52 48%, #1e0a1c 100%);
+  --kaart-blauw: linear-gradient(170deg, #4046c9 0%, #1a1d78 48%, #0d1040 100%);
+  --kaart-oranje: linear-gradient(170deg, #c8411f 0%, #7a2a14 48%, #1c0906 100%);
+  --kaart-paars: linear-gradient(170deg, #7a3fd1 0%, #3a1d75 48%, #1a0b3d 100%);
+}
+
+/* Achtergrond: fijn raster van puntjes (om de 16 px). */
+body {
+  background-image: radial-gradient(var(--stip) 1px, transparent 1.2px);
+  background-size: 16px 16px;
+  background-attachment: fixed;
+}
+
+/* Glasrand: 1 px rand plus een lichtlijntje bovenaan. */
+.glasrand { box-shadow: inset 0 1px 0 var(--licht-rand); }
+
+.kaart-kleur { color: #f5f5f7; border-color: rgb(255 255 255 / 0.12) !important; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.25); }
+.kaart-kleur .text-tekst-zacht { color: rgb(245 245 247 / 0.92); }
+.kaart-roze { background: var(--kaart-roze); }
+.kaart-blauw { background: var(--kaart-blauw); }
+.kaart-oranje { background: var(--kaart-oranje); }
+.kaart-paars { background: var(--kaart-paars); }
+
+/* Dot-matrix cijfers: alleen voor korte getallen en tijden, nooit voor zinnen. */
+.dot { font-family: var(--font-dot); font-weight: 400; letter-spacing: 1.5px; font-variant-numeric: tabular-nums; }
+.dot .eenheid { font-family: var(--font-inter), system-ui, sans-serif; font-size: 0.42em; letter-spacing: 0; margin-left: 0.15em; opacity: 0.85; }
+
+/* Ingedrukt wordt iets kleiner, niet feller. */
+@media (prefers-reduced-motion: no-preference) {
+  .indrukbaar { transition: transform 200ms cubic-bezier(0.25, 1, 0.5, 1); }
+  .indrukbaar:active { transform: scale(0.96); }
+}
+
+/* Binnen een gekleurde kaart: tekst en glasknoppen altijd licht, ook in de lichte modus. */
+.kaart-kleur .text-tekst { color: #f5f5f7; }
+.kaart-kleur .bg-glas { background-color: rgb(255 255 255 / 0.12); }
+.kaart-kleur .border-rand { border-color: rgb(255 255 255 / 0.16); }
+.kaart-kleur .text-primair-tekst { color: #d9f23a; }

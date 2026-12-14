@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { CSSProperties, HTMLAttributes, ReactNode } from "react";
 import { IconPijlLinks, IconPijlRechts } from "@/components/Iconen";
 import { nl } from "@/lib/i18n/nl";
+import { bedragTekst } from "@/lib/domain/opmaak";
 
 // Een kop die altijd op één regel past: bij een lange tekst worden de letters kleiner.
 // bezet = de ruimte naast de tekst (in rem), zoals de marges en een terugknop.
@@ -25,7 +26,7 @@ export function PaginaKop({
         <Link
           href={terugNaar}
           aria-label={nl.algemeen.terug}
-          className="grid size-11 shrink-0 place-items-center rounded-full border border-rand bg-kaart"
+          className="indrukbaar glasrand grid size-11 shrink-0 place-items-center rounded-full border border-rand bg-glas"
         >
           <IconPijlLinks />
         </Link>
@@ -38,13 +39,21 @@ export function PaginaKop({
   );
 }
 
+// Kaartkleuren met een vaste betekenis (stijlgids): roze = verdiensten, blauw = uren en rooster,
+// oranje = maand en totalen, paars = scannen en acties. Zonder kleur: donker glas.
+export type KaartKleur = "roze" | "blauw" | "oranje" | "paars";
+
 export function Kaart({
   children,
   className = "",
+  kleur,
+  groot = false,
   ...rest
-}: { children: ReactNode; className?: string } & HTMLAttributes<HTMLElement>) {
+}: { children: ReactNode; className?: string; kleur?: KaartKleur; groot?: boolean } & HTMLAttributes<HTMLElement>) {
+  const vorm = groot ? "rounded-[44px] p-[22px]" : "rounded-[32px] p-5";
+  const vlak = kleur ? `kaart-kleur kaart-${kleur}` : "glasrand bg-kaart";
   return (
-    <section className={`rounded-[1.75rem] border border-rand bg-kaart p-5 ${className}`} {...rest}>
+    <section className={`border border-rand ${vorm} ${vlak} ${className}`} {...rest}>
       {children}
     </section>
   );
@@ -120,7 +129,7 @@ export function Segment<T extends string>({
     <div
       role="group"
       aria-label={label}
-      className="grid gap-1 rounded-2xl bg-vlak p-1"
+      className="grid gap-1 rounded-full border border-rand bg-glas p-1"
       style={{ gridTemplateColumns: `repeat(${opties.length}, minmax(0, 1fr))` }}
     >
       {opties.map((optie) => (
@@ -129,7 +138,7 @@ export function Segment<T extends string>({
           type="button"
           aria-pressed={waarde === optie.waarde}
           onClick={() => opKies(optie.waarde)}
-          className={`min-h-11 min-w-0 rounded-xl px-1 font-semibold ${waarde === optie.waarde ? "bg-kaart text-tekst" : "text-tekst-zacht"}`}
+          className={`indrukbaar min-h-11 min-w-0 rounded-full px-1 font-semibold ${waarde === optie.waarde ? "bg-primair text-op-primair" : "text-tekst-zacht"}`}
         >
           {optie.tekst}
         </button>
@@ -144,5 +153,19 @@ export function LegeToestand({ tekst, children }: { tekst: string; children?: Re
       <p className="text-tekst-zacht">{tekst}</p>
       {children}
     </Kaart>
+  );
+}
+
+// Bedrag in dot-matrix cijfers met het euroteken klein ervoor (stijlgids).
+// Schermlezers lezen het gewone bedrag voor.
+export function DotBedrag({ cent, className = "" }: { cent: number; className?: string }) {
+  const tekst = bedragTekst(cent);
+  return (
+    <span className={`dot whitespace-nowrap ${className}`} aria-label={tekst}>
+      <span aria-hidden="true">
+        <span className="eenheid !ml-0 mr-[0.15em]">€</span>
+        {tekst.replace("€ ", "")}
+      </span>
+    </span>
   );
 }

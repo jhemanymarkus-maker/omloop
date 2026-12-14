@@ -161,8 +161,9 @@ export default function ScanPagina() {
           </Kaart>
         )}
 
-        <Kaart>
-          <p className="text-tekst-zacht">{t.uitleg}</p>
+        {/* Paars = scannen en acties */}
+        <Kaart kleur="paars" groot>
+          <p className="text-[15px]">{t.uitleg}</p>
           <div className="mt-4 flex flex-col gap-2">
             <BestandKnop tekst={t.fotoMaken} icoon={<IconCamera aria-hidden="true" />} camera opKies={toevoegen} />
             <BestandKnop tekst={t.afbeeldingKiezen} icoon={<IconAfbeelding aria-hidden="true" />} camera={false} opKies={toevoegen} />

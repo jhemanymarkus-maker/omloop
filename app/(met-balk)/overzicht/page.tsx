@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Kaart, LegeToestand, PaginaKop, PeriodeKiezer, Regel, Segment } from "@/components/Onderdelen";
+import { DotBedrag, Kaart, LegeToestand, PaginaKop, PeriodeKiezer, Regel, Segment } from "@/components/Onderdelen";
 import { opslag } from "@/lib/db/repository";
 import { useGegevens } from "@/lib/db/useGegevens";
 import { bedragTekst, datumKort, datumLang, maandTekst } from "@/lib/domain/opmaak";
@@ -73,10 +73,11 @@ export default function OverzichtPagina() {
             <LegeToestand tekst={t.leegPeriode} />
           ) : (
             <>
-              <Kaart>
-                <h2 className="mb-1 font-semibold">
+              <Kaart kleur="blauw">
+                <h2 className="text-[15px] font-medium">
                   {t.uren} · {t.aantal(totaal.aantalDiensten)}
                 </h2>
+                <p className="dot mt-3 mb-3 text-[min(3rem,12vw)] leading-none">{duurTekst(totaal.gewerkteMin)}<span className="eenheid">u</span></p>
                 <dl>
                   <Regel label={t.gewerkt} waarde={duurTekst(totaal.gewerkteMin)} sterk />
                   <Regel label={t.rijtijd} waarde={duurTekst(totaal.rijMin)} />
@@ -86,8 +87,9 @@ export default function OverzichtPagina() {
                   <Regel label={t.loop} waarde={duurTekst(totaal.loopMin)} />
                 </dl>
               </Kaart>
-              <Kaart>
-                <h2 className="mb-1 font-semibold">{t.geld}</h2>
+              <Kaart kleur="oranje">
+                <h2 className="text-[15px] font-medium">{t.geld}</h2>
+                <p className="mt-3 mb-3 text-[min(3rem,12vw)] leading-none"><DotBedrag cent={totaal.totaalCent} /></p>
                 <dl>
                   <Regel label={t.zonderToeslag} waarde={bedragTekst(totaal.basisCent)} />
                   <Regel label={t.toeslag} waarde={bedragTekst(totaal.toeslagCent)} />

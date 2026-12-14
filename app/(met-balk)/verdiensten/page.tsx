@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState, type CSSProperties } from "react";
 import { knopTweede } from "@/components/Formulier";
 import { IconPijlRechts } from "@/components/Iconen";
-import { Kaart, LegeToestand, PaginaKop, PeriodeKiezer, Regel } from "@/components/Onderdelen";
+import { DotBedrag, Kaart, LegeToestand, PaginaKop, PeriodeKiezer, Regel } from "@/components/Onderdelen";
 import { opslag } from "@/lib/db/repository";
 import { useGegevens } from "@/lib/db/useGegevens";
 import { toonGetal } from "@/lib/domain/getallen";
@@ -94,13 +94,14 @@ function Maand({ rijen, nu }: { rijen: BerekendeDienst[]; nu: Nu }) {
 
   return (
     <div className="flex flex-col gap-4">
-      <Kaart>
-        <p className="text-tekst-zacht">{t.brutoMaand}</p>
-        <p className="font-display mt-1 text-[min(3rem,13vw)] leading-none font-bold tabular-nums">{bedragTekst(totaal.totaalCent)}</p>
-        <p className="mt-1 text-sm text-tekst-zacht">{t.schatting}</p>
-        <div aria-hidden="true" className="mt-4 flex h-2.5 gap-[2px]">
-          <span className="rounded-l-full" style={{ flexGrow: totaal.basisCent, background: "var(--grafiek-basis)" }} />
-          {totaal.toeslagCent > 0 && <span className="rounded-r-full" style={{ flexGrow: totaal.toeslagCent, background: "var(--grafiek-toeslag)" }} />}
+      <Kaart kleur="roze" groot>
+        <p className="text-[15px] font-medium">{t.brutoMaand}</p>
+        <p className="mt-5 text-[min(4.75rem,19vw)] leading-none"><DotBedrag cent={totaal.totaalCent} /></p>
+        <p className="mt-2 text-sm">{t.schatting}</p>
+        {/* Basis (wit) en toeslag (accent) als één balk */}
+        <div aria-hidden="true" className="mt-5 flex h-2 gap-[3px]">
+          <span className="rounded-l-full bg-white/85" style={{ flexGrow: totaal.basisCent }} />
+          {totaal.toeslagCent > 0 && <span className="rounded-r-full bg-primair" style={{ flexGrow: totaal.toeslagCent }} />}
         </div>
         <dl className="mt-2">
           <Regel label={t.basis} waarde={bedragTekst(totaal.basisCent)} />

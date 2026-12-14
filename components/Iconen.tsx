@@ -130,8 +130,8 @@ export const IconReis = (p: Props) => (
 export const IconLogo = (p: Props) => (
   <svg width="2.5rem" height="2.5rem" viewBox="0 0 64 64" fill="none" aria-hidden="true" {...p}>
     {/* Precies in het midden: van de bovenkant van de stip tot de onderkant van de ring. */}
-    <circle cx="32" cy="34" r="23" stroke="var(--primair)" strokeWidth="6" />
-    <path d="M22 34h20" stroke="var(--primair)" strokeWidth="6" strokeLinecap="round" />
-    <circle cx="32" cy="10" r="6" fill="var(--primair)" />
+    <circle cx="32" cy="34" r="23" stroke="var(--primair-tekst)" strokeWidth="6" />
+    <path d="M22 34h20" stroke="var(--primair-tekst)" strokeWidth="6" strokeLinecap="round" />
+    <circle cx="32" cy="10" r="6" fill="var(--primair-tekst)" />
   </svg>
 );
