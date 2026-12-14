@@ -27,6 +27,7 @@ export const nl = {
     sluiten: "Sluiten",
     premium: "Premium",
     opslaan: "Opslaan",
+    laden: "Even geduld…",
     opgeslagen: "Opgeslagen",
     verwijderen: "Verwijderen",
     toevoegen: "Toevoegen",

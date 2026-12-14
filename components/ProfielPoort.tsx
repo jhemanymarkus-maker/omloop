@@ -37,6 +37,17 @@ export function ProfielPoort({ children }: { children: ReactNode }) {
       </p>
     );
   }
-  if (staat !== "klaar") return null;
+  // Laden duurt meestal een fractie van een seconde. Het teken verschijnt pas na 0,3 s,
+  // zodat het niet flitst, maar je nooit naar een leeg scherm kijkt.
+  if (staat !== "klaar") {
+    return (
+      <div role="status" aria-live="polite" className="laden-teken grid min-h-dvh place-items-center">
+        <span className="flex items-center gap-3 text-tekst-zacht">
+          <span aria-hidden className="size-5 animate-spin rounded-full border-2 border-current border-t-transparent" />
+          {nl.algemeen.laden}
+        </span>
+      </div>
+    );
+  }
   return opSlot ? <SlotScherm /> : children;
 }

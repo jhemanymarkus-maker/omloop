@@ -11,17 +11,19 @@
   --kaart: #ffffff;
   --vlak: #efeee9;
   --rand: #dedcd4;
+  /* Rand van invoervelden en schakelaars: minstens 3:1 tegen kaart en vlak (WCAG 1.4.11). */
+  --rand-veld: #8e8a7f;
   --tekst: #15151a;
   --tekst-zacht: #5f5f68;
   --primair: #f5b342;
   --op-primair: #1a1405;
   --primair-tekst: #855600;
   --geld: #0f7a56;
-  --rit: #b87400;
-  --pauze-betaald: #12895f;
-  --pauze-onbetaald: #75757f;
-  --overstap: #6d5bd0;
-  --loop: #2a79ad;
+  --rit: #8a5a00;
+  --pauze-betaald: #0d7350;
+  --pauze-onbetaald: #64646d;
+  --overstap: #5b48c4;
+  --loop: #226898;
   --waarschuwing: #a8430b;
   --waarschuwing-vlak: #fdf0e4;
   --grafiek-basis: #2a79ad;
@@ -34,6 +36,7 @@
   --kaart: #16161a;
   --vlak: #26262c;
   --rand: #2c2c33;
+  --rand-veld: #62626c;
   --tekst: #f4f4f6;
   --tekst-zacht: #a3a3ac;
   --primair: #f5b342;
@@ -56,6 +59,7 @@
   --color-kaart: var(--kaart);
   --color-vlak: var(--vlak);
   --color-rand: var(--rand);
+  --color-rand-veld: var(--rand-veld);
   --color-tekst: var(--tekst);
   --color-tekst-zacht: var(--tekst-zacht);
   --color-primair: var(--primair);
@@ -162,3 +166,8 @@ dialog.blad::backdrop {
     animation: none;
   }
 }
+
+/* Laadteken pas na 0,3 s tonen, zodat het bij snel laden niet flitst. */
+.laden-teken { animation: laden-in 0.2s ease-out 0.3s both; }
+@keyframes laden-in { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .laden-teken { animation: none; } .laden-teken .animate-spin { animation: none; } }

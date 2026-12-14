@@ -10,7 +10,7 @@ export const knopTweede =
 export const knopTekst =
   "inline-flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-xl px-2 font-semibold text-primair-tekst";
 export const invoerStijl =
-  "min-h-11 w-full min-w-0 rounded-xl border border-rand bg-vlak px-3 py-2 text-base text-tekst placeholder:text-tekst-zacht";
+  "min-h-11 w-full min-w-0 rounded-xl border border-rand-veld bg-vlak px-3 py-2 text-base text-tekst placeholder:text-tekst-zacht";
 // Een datum is kort: het veld hoeft niet over de hele breedte.
 export const datumStijl = `${invoerStijl} max-w-[11rem]`;
 
@@ -100,7 +100,7 @@ export function Schakelaar({
       <span
         aria-hidden="true"
         className={`flex h-[30px] w-[52px] shrink-0 items-center rounded-full border p-[3px] ${
-          aan ? "justify-end border-primair bg-primair" : "justify-start border-rand bg-vlak"
+          aan ? "justify-end border-primair bg-primair" : "justify-start border-rand-veld bg-vlak"
         }`}
       >
         <span className={`size-[22px] rounded-full ${aan ? "bg-op-primair" : "bg-tekst-zacht"}`} />

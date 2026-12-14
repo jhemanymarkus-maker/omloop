@@ -1,4 +1,4 @@
-import { maakClaudeLezer } from "@/lib/scanner/lezer";
+import { leesDenkniveau, maakClaudeLezer } from "@/lib/scanner/lezer";
 import { Beperking, scanStatus, verwerkScan, type ScanOmgeving } from "@/lib/scanner/verwerk";
 
 export const runtime = "nodejs";
@@ -21,6 +21,6 @@ export function GET() {
 
 export function POST(verzoek: Request) {
   const instellingen = omgeving();
-  const lezer = maakClaudeLezer(instellingen.apiSleutel ?? "", instellingen.model);
+  const lezer = maakClaudeLezer(instellingen.apiSleutel ?? "", instellingen.model, leesDenkniveau(process.env.ANTHROPIC_EFFORT));
   return verwerkScan(verzoek, { omgeving: instellingen, lezer, beperking });
 }
