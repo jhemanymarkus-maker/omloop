@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { DotGothic16, Inter } from "next/font/google";
+import { Space_Grotesk } from "next/font/google";
 import type { ReactNode } from "react";
 import { AppStart } from "@/components/AppStart";
 import { nl } from "@/lib/i18n/nl";
@@ -8,9 +8,8 @@ import "./globals.css";
 
 // next/font zet de lettertypes bij de build in de app zelf:
 // er gaat geen verzoek naar buiten als de app draait.
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
-// DotGothic16: het dot-matrix lettertype voor cijfers en tijden (stijlgids).
-const dotGothic = DotGothic16({ subsets: ["latin"], weight: "400", variable: "--font-dot-gothic", display: "swap" });
+// Space Grotesk: hetzelfde lettertype als Orbit, voor alle tekst en cijfers (wens 15 dec 2026).
+const grotesk = Space_Grotesk({ subsets: ["latin"], variable: "--font-grotesk", display: "swap" });
 
 export const metadata: Metadata = {
   title: nl.app.naam,
@@ -35,7 +34,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html
       lang="nl"
-      className={`${inter.variable} ${dotGothic.variable}`}
+      className={grotesk.variable}
       suppressHydrationWarning
     >
       <head>

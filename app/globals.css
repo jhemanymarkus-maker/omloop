@@ -23,7 +23,10 @@
   --op-knop: #ffffff;
   --glas: rgb(0 0 0 / 0.05);
   --licht-rand: rgb(255 255 255 / 0.7);
-  --stip: rgb(0 0 0 / 0.07);
+  --stip: rgb(0 0 0 / 0.08);
+  --gloed-1: rgb(122 63 209 / 0.14);
+  --gloed-2: rgb(64 70 201 / 0.12);
+  --vloer: rgb(184 68 143 / 0.08);
   --geld: #0f7a56;
   --rit: #8a5a00;
   --pauze-betaald: #0d7350;
@@ -52,7 +55,10 @@
   --op-knop: #050507;
   --glas: rgb(255 255 255 / 0.08);
   --licht-rand: rgb(255 255 255 / 0.25);
-  --stip: rgb(255 255 255 / 0.07);
+  --stip: rgb(255 255 255 / 0.08);
+  --gloed-1: rgb(122 63 209 / 0.30);
+  --gloed-2: rgb(64 70 201 / 0.22);
+  --vloer: rgb(106 63 209 / 0.26);
   --geld: #5fd3a5;
   --rit: #f5b342;
   --pauze-betaald: #5fd3a5;
@@ -87,9 +93,8 @@
   --color-loop: var(--loop);
   --color-waarschuwing: var(--waarschuwing);
   --color-waarschuwing-vlak: var(--waarschuwing-vlak);
-  --font-sans: var(--font-inter), system-ui, sans-serif;
-  --font-display: var(--font-inter), system-ui, sans-serif;
-  --font-dot: var(--font-dot-gothic), ui-monospace, monospace;
+  --font-sans: var(--font-grotesk), system-ui, sans-serif;
+  --font-display: var(--font-grotesk), system-ui, sans-serif;
 }
 
 /*
@@ -200,11 +205,21 @@ dialog.blad::backdrop {
   --kaart-paars: linear-gradient(170deg, #7a3fd1 0%, #3a1d75 48%, #1a0b3d 100%);
 }
 
-/* Achtergrond: fijn raster van puntjes (om de 16 px). */
-body {
+/* Achtergrond: zacht kleurverloop zoals in Orbit, met het puntjesraster over het hele scherm.
+   Een vaste laag achter alles (background-attachment: fixed werkt niet goed op iPhone). */
+body { position: relative; isolation: isolate; }
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(70% 45% at 92% -8%, var(--gloed-1), transparent 70%),
+    radial-gradient(60% 40% at -10% 105%, var(--gloed-2), transparent 70%),
+    linear-gradient(to top, var(--vloer), transparent 48%),
+    var(--bg);
+}
+body::after {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
   background-image: radial-gradient(var(--stip) 1px, transparent 1.2px);
   background-size: 16px 16px;
-  background-attachment: fixed;
 }
 
 /* Glasrand: 1 px rand plus een lichtlijntje bovenaan. */
@@ -217,9 +232,10 @@ body {
 .kaart-oranje { background: var(--kaart-oranje); }
 .kaart-paars { background: var(--kaart-paars); }
 
-/* Dot-matrix cijfers: alleen voor korte getallen en tijden, nooit voor zinnen. */
-.dot { font-family: var(--font-dot); font-weight: 400; letter-spacing: 1.5px; font-variant-numeric: tabular-nums; }
-.dot .eenheid { font-family: var(--font-inter), system-ui, sans-serif; font-size: 0.42em; letter-spacing: 0; margin-left: 0.15em; opacity: 0.85; }
+/* Grote cijfers en tijden in Orbit-stijl: halfvet, strak, vaste cijferbreedte (verspringt niet).
+   (Vroeger dot-matrix; dat bleek slecht leesbaar, wens 15 dec 2026.) */
+.dot { font-family: var(--font-grotesk), system-ui, sans-serif; font-weight: 600; letter-spacing: -0.035em; font-variant-numeric: tabular-nums; }
+.dot .eenheid { font-size: 0.5em; font-weight: 500; letter-spacing: 0; margin: 0 0.18em; opacity: 0.8; }
 
 /* Ingedrukt wordt iets kleiner, niet feller. */
 @media (prefers-reduced-motion: no-preference) {
@@ -232,3 +248,6 @@ body {
 .kaart-kleur .bg-glas { background-color: rgb(255 255 255 / 0.12); }
 .kaart-kleur .border-rand { border-color: rgb(255 255 255 / 0.16); }
 .kaart-kleur .text-primair-tekst { color: #d9f23a; }
+
+/* Koppen strak gespatieerd, zoals in Orbit. */
+h1, h2 { letter-spacing: -0.025em; }
