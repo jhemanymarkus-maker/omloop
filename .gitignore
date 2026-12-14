@@ -1,0 +1,12 @@
+node_modules/
+.next/
+out/
+.vercel/
+.env
+.env.local
+.env.*.local
+*.tsbuildinfo
+test-results/
+playwright-report/
+# roosterscreenshots kunnen een naam bevatten: nooit in git
+docs/voorbeelden/

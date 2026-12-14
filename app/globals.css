@@ -1,0 +1,164 @@
+@import "tailwindcss";
+
+/*
+  Alle kleuren staan hier als "tokens": één naam per betekenis.
+  Licht staat op :root, donker op :root[data-theme="dark"].
+  tests/contrast.test.ts controleert of de combinaties goed leesbaar zijn.
+*/
+:root {
+  color-scheme: light;
+  --bg: #f4f3ef;
+  --kaart: #ffffff;
+  --vlak: #efeee9;
+  --rand: #dedcd4;
+  --tekst: #15151a;
+  --tekst-zacht: #5f5f68;
+  --primair: #f5b342;
+  --op-primair: #1a1405;
+  --primair-tekst: #855600;
+  --geld: #0f7a56;
+  --rit: #b87400;
+  --pauze-betaald: #12895f;
+  --pauze-onbetaald: #75757f;
+  --overstap: #6d5bd0;
+  --loop: #2a79ad;
+  --waarschuwing: #a8430b;
+  --waarschuwing-vlak: #fdf0e4;
+  --grafiek-basis: #2a79ad;
+  --grafiek-toeslag: #b87400;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0a0a0c;
+  --kaart: #16161a;
+  --vlak: #26262c;
+  --rand: #2c2c33;
+  --tekst: #f4f4f6;
+  --tekst-zacht: #a3a3ac;
+  --primair: #f5b342;
+  --op-primair: #1a1405;
+  --primair-tekst: #f5b342;
+  --geld: #5fd3a5;
+  --rit: #f5b342;
+  --pauze-betaald: #5fd3a5;
+  --pauze-onbetaald: #85858f;
+  --overstap: #a394f0;
+  --loop: #6cb4e4;
+  --waarschuwing: #ffa875;
+  --waarschuwing-vlak: #33261c;
+  --grafiek-basis: #4a9bd4;
+  --grafiek-toeslag: #bf8218;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-kaart: var(--kaart);
+  --color-vlak: var(--vlak);
+  --color-rand: var(--rand);
+  --color-tekst: var(--tekst);
+  --color-tekst-zacht: var(--tekst-zacht);
+  --color-primair: var(--primair);
+  --color-op-primair: var(--op-primair);
+  --color-primair-tekst: var(--primair-tekst);
+  --color-geld: var(--geld);
+  --color-rit: var(--rit);
+  --color-pauze-betaald: var(--pauze-betaald);
+  --color-pauze-onbetaald: var(--pauze-onbetaald);
+  --color-overstap: var(--overstap);
+  --color-loop: var(--loop);
+  --color-waarschuwing: var(--waarschuwing);
+  --color-waarschuwing-vlak: var(--waarschuwing-vlak);
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-display: var(--font-space-grotesk), var(--font-inter), system-ui, sans-serif;
+}
+
+/*
+  Ruimte die elke pagina onderaan overhoudt, zodat de onderbalk nooit
+  iets bedekt.
+*/
+:root {
+  --balk-hoogte: 76px;
+  --balk-ruimte: calc(var(--balk-hoogte) + 32px + env(safe-area-inset-bottom));
+}
+
+/* Laat de tekstgrootte-instelling van de iPhone meewerken. */
+@supports (font: -apple-system-body) {
+  html {
+    font: -apple-system-body;
+  }
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  background: var(--bg);
+}
+
+body {
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--tekst);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+
+:focus-visible {
+  outline: 2px solid var(--primair-tekst);
+  outline-offset: 2px;
+}
+
+/* Blad dat van onderen omhoog komt. Kan scrollen als het niet past. */
+dialog.blad {
+  margin: auto auto var(--toetsenbord, 0px);
+  width: 100%;
+  max-width: 28rem;
+  max-height: calc(100dvh - env(safe-area-inset-top) - 1rem - var(--toetsenbord, 0px));
+  overflow-y: auto;
+  border-radius: 1.75rem 1.75rem 0 0;
+  background: var(--kaart);
+  color: var(--tekst);
+  padding: 1.25rem 1.25rem calc(1.25rem + env(safe-area-inset-bottom));
+}
+
+dialog.blad::backdrop {
+  background: rgb(0 0 0 / 0.55);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog.blad[open] {
+    animation: blad-omhoog 180ms ease-out;
+  }
+}
+
+@keyframes blad-omhoog {
+  from {
+    transform: translateY(2rem);
+    opacity: 0;
+  }
+}
+
+/* Een strook die je opzij veegt, zonder zichtbare schuifbalk. */
+.carrousel {
+  scrollbar-width: none;
+}
+.carrousel::-webkit-scrollbar {
+  display: none;
+}
+
+/* Het beginscherm schuift van boven naar binnen als je het terughaalt. */
+@keyframes beginscherm-in {
+  from {
+    transform: translateY(-100%);
+  }
+}
+.beginscherm-in {
+  animation: beginscherm-in 300ms ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .beginscherm-in {
+    animation: none;
+  }
+}

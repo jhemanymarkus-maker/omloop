@@ -1,0 +1,9 @@
+# Deze bestanden gaan nooit mee naar Vercel.
+.env
+.env.local
+.env.*.local
+docs/
+tests/
+test-results/
+playwright-report/
+.claude/
