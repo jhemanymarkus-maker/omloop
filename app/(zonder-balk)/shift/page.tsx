@@ -198,7 +198,7 @@ function Dienst({
 
       {/* Hoofdkaart: blauw = uren en rooster */}
       <Kaart kleur="blauw" groot>
-        <p className="dot text-[min(3.5rem,12vw)] leading-none whitespace-nowrap">
+        <p className="dot text-[min(2.625rem,10.5vw)] leading-none whitespace-nowrap">
           {minNaarTijd(dienst.vanMin)}<span className="pijl" aria-label="tot">→</span>{minNaarTijd(dienst.totMin)}
         </p>
 
@@ -255,7 +255,7 @@ function Dienst({
           </p>
           <div className="mt-2 flex flex-wrap items-baseline justify-between gap-x-3 border-t border-rand pt-3">
             <p className="font-semibold">{t.verwachtBruto}</p>
-            <p className="text-[min(2.5rem,11vw)] leading-none"><DotBedrag cent={berekening.totaalCent} /></p>
+            <p className="text-[min(2rem,9vw)] leading-none"><DotBedrag cent={berekening.totaalCent} /></p>
           </div>
           <p className="text-sm text-tekst-zacht">{nl.verdiensten.schatting}</p>
           {berekening.loopMin > 0 && (

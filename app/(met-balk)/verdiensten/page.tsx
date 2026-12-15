@@ -96,10 +96,10 @@ function Maand({ rijen, nu }: { rijen: BerekendeDienst[]; nu: Nu }) {
     <div className="flex flex-col gap-4">
       <Kaart kleur="roze" groot>
         <p className="text-[15px] font-medium">{t.brutoMaand}</p>
-        <p className="mt-5 text-[min(4.75rem,19vw)] leading-none"><DotBedrag cent={totaal.totaalCent} /></p>
+        <p className="mt-3 text-[min(3.25rem,14vw)] leading-none"><DotBedrag cent={totaal.totaalCent} /></p>
         <p className="mt-2 text-sm">{t.schatting}</p>
         {/* Basis (wit) en toeslag (accent) als één balk */}
-        <div aria-hidden="true" className="mt-5 flex h-2 gap-[3px]">
+        <div aria-hidden="true" className="mt-4 flex h-2 gap-[3px]">
           <span className="rounded-l-full bg-white/85" style={{ flexGrow: totaal.basisCent }} />
           {totaal.toeslagCent > 0 && <span className="rounded-r-full bg-primair" style={{ flexGrow: totaal.toeslagCent }} />}
         </div>
