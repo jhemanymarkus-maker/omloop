@@ -27,46 +27,56 @@ const t = nl.home;
 
 const tijden = (van: number, tot: number) => `${minNaarTijd(van)} - ${minNaarTijd(tot)}`;
 
+// Een rij "label | waarde" in een vaste kolom: alles staat strak onder elkaar, ook als een tekst afbreekt.
+function Gegevens({ rijen }: { rijen: { label: string; waarde: string; sterk?: boolean }[] }) {
+  return (
+    <dl className="mt-3 grid grid-cols-[4.25rem_minmax(0,1fr)] gap-x-3 gap-y-0.5 text-[14px] leading-5">
+      {rijen.map((r) => (
+        <div key={r.label + r.waarde} className="contents">
+          <dt className="whitespace-nowrap text-white/75 tabular-nums">{r.label}</dt>
+          <dd className={r.sterk ? "font-semibold" : ""}>{r.waarde}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
 // Kort overzicht van de volgende of lopende dienst. Tik erop voor alles.
 function DienstKaart({ huidig, nu, locaties }: { huidig: HuidigeDienst; nu: Nu; locaties: Locatiecode[] }) {
   const { dienst, blokken } = huidig.rij;
   const eersteWagen = blokken.find((b) => b.wagendienst);
   const aanloop = eersteWagen && bepaalAanloop(dienst, blokken).voorWagen.get(eersteWagen.id);
+  const rijen = [
+    { label: t.labelDienst, waarde: dienst.dienstnummer, sterk: true },
+    ...(dienst.opkomstlocatie ? [{ label: t.labelOpkomst, waarde: plaatsTekst(dienst.opkomstlocatie, locaties) }] : []),
+    ...(aanloop
+      ? [{ label: minNaarTijd(aanloop.vanMin), waarde: `${nl.shift.aanloopTitel[aanloop.soort]} · ${plaatsTekst(aanloop.locatie, locaties)}`, sterk: true }]
+      : []),
+  ];
 
   return (
     <Kaart kleur="blauw" className="!p-0">
       <Link
         href={`/shift?id=${dienst.id}&terug=/`}
         aria-label={t.dienstOpenen(datumLang(dienst.datum))}
-        className="indrukbaar block rounded-[28px] p-[18px] text-[15px]"
+        className="indrukbaar block rounded-[24px] p-4"
       >
-        <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-          <h2 className="flex items-center gap-2 text-[15px] font-medium">
+        <div className="flex items-center justify-between gap-3 text-[13px]">
+          <h2 className="flex items-center gap-2 font-semibold">
             {huidig.staat === "lopend" && <span aria-hidden className="size-2 rounded-full bg-primair" />}
             {huidig.staat === "lopend" ? t.nuBezig : t.volgendeDienst}
           </h2>
-          <p className="text-sm text-tekst-zacht">
+          <p className="flex items-center gap-1 text-white/85">
             {datumKort(dienst.datum)} · {tijdTekst(huidig, nu)}
+            <IconPijlRechts aria-hidden="true" width={16} height={16} />
           </p>
         </div>
 
-        <p className="dot mt-3 text-[min(2.625rem,10.5vw)] leading-none whitespace-nowrap">
+        <p className="dot mt-2 text-[min(2.25rem,9.6vw)] leading-none whitespace-nowrap">
           {minNaarTijd(dienst.vanMin)}<span className="pijl" aria-label="tot">→</span>{minNaarTijd(dienst.totMin)}
         </p>
 
-        <div className="mt-3 flex items-center justify-between gap-3 leading-snug">
-          <div className="min-w-0">
-            <p className="font-semibold">{nl.shift.dienstKort(dienst.dienstnummer)}</p>
-            {dienst.opkomstlocatie && <p className="text-tekst-zacht">{t.opkomst(plaatsTekst(dienst.opkomstlocatie, locaties))}</p>}
-            {aanloop && (
-              <p className="font-semibold">
-                {t.aanloopOm(nl.shift.aanloopTitel[aanloop.soort], minNaarTijd(aanloop.vanMin), plaatsTekst(aanloop.locatie, locaties))}
-              </p>
-            )}
-          </div>
-          <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-full bg-white/10"><IconPijlRechts /></span>
-        </div>
-
+        <Gegevens rijen={rijen} />
         <TijdBalk blokken={blokken} />
       </Link>
     </Kaart>
@@ -78,8 +88,8 @@ function DagInfo({ datum, rij, laatste, locaties }: { datum: string; rij?: Berek
   if (!rij) {
     return (
       <Kaart className="mt-3">
-        <p className="text-tekst-zacht">{datumLang(datum)}</p>
-        <p className="font-display mt-1 text-xl font-semibold">{dagStatus(datum, laatste) === "vrij" ? nl.kalender.vrij : nl.kalender.onbekend}</p>
+        <p className="text-[13px] text-tekst-zacht">{datumLang(datum)}</p>
+        <p className="mt-0.5 text-lg font-semibold">{dagStatus(datum, laatste) === "vrij" ? nl.kalender.vrij : nl.kalender.onbekend}</p>
         <Link href={`/toevoegen/handmatig?datum=${datum}`} className={`${knopTekst} -ml-2 mt-1`}>
           {nl.kalender.dienstToevoegen}
         </Link>
@@ -88,19 +98,22 @@ function DagInfo({ datum, rij, laatste, locaties }: { datum: string; rij?: Berek
   }
   const { dienst, blokken } = rij;
   const wagens = blokken.flatMap((b) => (b.wagendienst ? [nl.shift.wagen(b.wagendienst.lijn, b.wagendienst.dwn)] : []));
+  const rijen = [
+    { label: t.labelDienst, waarde: dienst.dienstnummer, sterk: true },
+    ...(dienst.opkomstlocatie ? [{ label: t.labelOpkomst, waarde: plaatsTekst(dienst.opkomstlocatie, locaties) }] : []),
+    ...(wagens.length > 0 ? [{ label: "Wagen", waarde: wagens.join("  ·  "), sterk: true }] : []),
+  ];
   return (
     <Kaart kleur="blauw" className="mt-3 !p-0">
-      <Link href={`/shift?id=${dienst.id}&terug=/`} aria-label={t.dienstOpenen(datumLang(dienst.datum))} className="indrukbaar block rounded-[28px] p-[18px]">
-        <p className="text-tekst-zacht">{datumLang(dienst.datum)}</p>
-        <div className="mt-1 flex items-center justify-between gap-3">
-          <p className="dot text-[min(2rem,9vw)] leading-tight whitespace-nowrap">
-            {minNaarTijd(dienst.vanMin)}<span className="pijl" aria-label="tot">→</span>{minNaarTijd(dienst.totMin)}
-          </p>
-          <IconPijlRechts aria-hidden="true" className="shrink-0 text-tekst-zacht" />
+      <Link href={`/shift?id=${dienst.id}&terug=/`} aria-label={t.dienstOpenen(datumLang(dienst.datum))} className="indrukbaar block rounded-[24px] p-4">
+        <div className="flex items-center justify-between gap-3 text-[13px] text-white/85">
+          <p>{datumLang(dienst.datum)}</p>
+          <IconPijlRechts aria-hidden="true" width={16} height={16} />
         </div>
-        <p className="mt-1 font-semibold">{nl.shift.dienstKort(dienst.dienstnummer)}</p>
-        {dienst.opkomstlocatie && <p className="text-tekst-zacht">{t.opkomst(plaatsTekst(dienst.opkomstlocatie, locaties))}</p>}
-        {wagens.length > 0 && <p className="mt-1 text-sm font-semibold">{wagens.join("  ·  ")}</p>}
+        <p className="dot mt-2 text-[min(1.75rem,8vw)] leading-none whitespace-nowrap">
+          {minNaarTijd(dienst.vanMin)}<span className="pijl" aria-label="tot">→</span>{minNaarTijd(dienst.totMin)}
+        </p>
+        <Gegevens rijen={rijen} />
       </Link>
     </Kaart>
   );
@@ -119,8 +132,8 @@ function Week({ rijen, nu, laatste, locaties }: { rijen: BerekendeDienst[]; nu: 
   };
   const verschuif = (stappen: number) => naarWeek(verschuifPeriode("week", datum, stappen));
   const knop = "grid size-11 shrink-0 place-items-center rounded-full";
-  const tegel = "min-w-[9.5rem] flex-1 rounded-[28px] border border-rand p-4";
-  const getal = "dot mt-2 text-[min(1.75rem,8vw)] leading-none whitespace-nowrap";
+  const tegel = "rounded-[24px] border border-rand p-3";
+  const getal = "dot mt-1 text-[min(1.625rem,7vw)] leading-none whitespace-nowrap";
 
   return (
     <section aria-labelledby="week-titel">
@@ -152,18 +165,19 @@ function Week({ rijen, nu, laatste, locaties }: { rijen: BerekendeDienst[]; nu: 
       <div aria-live="polite">
         {gekozen && <DagInfo datum={gekozen} rij={rijen.find((r) => r.dienst.datum === gekozen)} laatste={laatste} locaties={locaties} />}
       </div>
-      <div className="mt-3 flex flex-wrap gap-3" aria-live="polite">
-        <div className={`${tegel} glasrand bg-kaart`}>
-          <p className="text-sm font-medium text-tekst-zacht">{gekozen ? t.dagGewerkt(datumKort(gekozen)) : t.weekGewerkt}</p>
+      <div className="mt-3 grid grid-cols-2 gap-3" aria-live="polite">
+        <div className={`${tegel} glasrand glaskaart`}>
+          <p className="text-[13px] font-medium text-tekst-zacht">{gekozen ? t.dagGewerkt(datumKort(gekozen)) : t.weekGewerkt}</p>
           <p className={getal}>{duurTekst(totaal.gewerkteMin)}</p>
-          <p className="mt-1 text-xs text-tekst-zacht">{nl.overzicht.aantal(totaal.aantalDiensten)}</p>
+          <p className="mt-1.5 text-[12px] text-tekst-zacht">{nl.overzicht.aantal(totaal.aantalDiensten)}</p>
         </div>
         <div className={`${tegel} kaart-kleur kaart-roze`}>
-          <p className="text-sm font-medium">{gekozen ? t.dagBruto(datumKort(gekozen)) : t.weekBruto}</p>
-          <p className="mt-2 text-[min(1.75rem,8vw)] leading-none"><DotBedrag cent={totaal.totaalCent} /></p>
-          <p className="mt-1 text-xs text-tekst-zacht">{nl.verdiensten.schatting}</p>
+          <p className="text-[13px] font-medium">{gekozen ? t.dagBruto(datumKort(gekozen)) : t.weekBruto}</p>
+          <p className="mt-1 text-[min(1.625rem,7vw)] leading-none"><DotBedrag cent={totaal.totaalCent} /></p>
+          <p className="mt-1.5 text-[12px]">{t.schattingKort}</p>
         </div>
       </div>
+      <p className="mt-2 text-[11px] text-tekst-zacht">{nl.verdiensten.schatting}</p>
     </section>
   );
 }
@@ -202,15 +216,17 @@ export default function HomePagina() {
   return (
     <>
       <Beginscherm begroeting={begroeting(nu.minuten)} naam={naam} beroep={beroep} opnieuw={opnieuw} />
-      <header className="mb-5">
-        <p className="text-tekst-zacht">{datumLang(nu.datum)}</p>
+      <header className="mb-3">
+        <div className="flex items-baseline justify-between gap-3 text-[13px]">
+          <p className="text-tekst-zacht">{datumLang(nu.datum)}</p>
+          {vandaag && rijen.length > 0 && <p className="font-semibold">{vandaag}</p>}
+        </div>
         <h1 className="leading-tight font-semibold tracking-tight whitespace-nowrap" style={eenRegelStijl(groet, 2)}>
           {groet}
         </h1>
-        {vandaag && rijen.length > 0 && <p className="mt-1 font-semibold">{vandaag}</p>}
       </header>
 
-      <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-3">
         {mislukt > 0 && (
           <p role="alert" className="rounded-2xl bg-waarschuwing-vlak p-4 text-waarschuwing">
             {nl.overzicht.mislukt(mislukt)}

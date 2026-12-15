@@ -56,7 +56,7 @@ export function BottomNav() {
     >
       <nav
         aria-label={nl.nav.label}
-        className="glasrand pointer-events-auto mx-auto grid h-[var(--balk-hoogte)] max-w-md grid-cols-5 items-center rounded-full border border-rand bg-kaart/80 px-1.5 shadow-2xl shadow-black/30 backdrop-blur-xl"
+        className="glasrand pointer-events-auto mx-auto grid h-[var(--balk-hoogte)] max-w-md grid-cols-5 items-center rounded-full border border-rand bg-kaart/95 px-1.5 shadow-lg shadow-black/30"
       >
         {LINKS.map((item) => (
           <NavLink key={item.href} item={item} pad={pad} />

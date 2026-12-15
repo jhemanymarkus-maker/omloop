@@ -1,3 +1,4 @@
+import Dexie from "dexie";
 import { z } from "zod";
 import { sorteerBlokken } from "@/lib/domain/berekening";
 import { maakId } from "@/lib/domain/id";
@@ -98,7 +99,18 @@ function opNaam<T extends { code: string }>(lijst: T[]): T[] {
 }
 
 export class DexieOpslag implements Opslag {
-  constructor(private readonly db: OmloopDatabase) {}
+  // Alle diensten met hun blokken worden maar één keer ingelezen en daarna hergebruikt door elk scherm
+  // (Home, Kalender, Verdiensten, Overzicht...). Bij elke wijziging in de opslag (ook uit een ander
+  // tabblad) wordt dit weggegooid en de volgende keer opnieuw gelezen, dus je ziet nooit oude gegevens.
+  private alleDiensten?: Promise<DienstCompleet[]>;
+
+  constructor(private readonly db: OmloopDatabase) {
+    if (typeof window !== "undefined") Dexie.on("storagemutated", () => this.wisCache());
+  }
+
+  wisCache() {
+    this.alleDiensten = undefined;
+  }
 
   haalGebruiker() {
     return this.db.gebruiker.get(GEBRUIKER_ID);
@@ -187,14 +199,15 @@ export class DexieOpslag implements Opslag {
       .anyOf(diensten.map((d) => d.id))
       .toArray();
     const wagens = await this.db.wagendiensten.bulkGet(blokken.map((b) => b.id));
-    const compleet: BlokCompleet[] = blokken.map((blok, i) => ({ ...blok, wagendienst: wagens[i] }));
-    return diensten.map((dienst) => ({
-      dienst,
-      blokken: sorteerBlokken(
-        compleet.filter((b) => b.dienstId === dienst.id),
-        dienst,
-      ),
-    }));
+    // Per dienst groeperen in één ronde (sneller dan voor elke dienst alle blokken af te lopen).
+    const perDienst = new Map<string, BlokCompleet[]>();
+    blokken.forEach((blok, i) => {
+      const lijst = perDienst.get(blok.dienstId);
+      const compleet: BlokCompleet = { ...blok, wagendienst: wagens[i] };
+      if (lijst) lijst.push(compleet);
+      else perDienst.set(blok.dienstId, [compleet]);
+    });
+    return diensten.map((dienst) => ({ dienst, blokken: sorteerBlokken(perDienst.get(dienst.id) ?? [], dienst) }));
   }
 
   async haalDienst(id: string) {
@@ -202,8 +215,38 @@ export class DexieOpslag implements Opslag {
     return dienst && (await this.metBlokken([dienst]))[0];
   }
 
-  async haalAlleDiensten() {
-    return this.metBlokken(await this.db.diensten.orderBy("datum").toArray());
+  // Alles in één leestransactie (een consistent beeld) en per tabel in één keer ophalen: dat is voor
+  // IndexedDB veel sneller dan duizenden losse opzoekingen, vooral als er veel diensten zijn.
+  private leesAlles(): Promise<DienstCompleet[]> {
+    const { db } = this;
+    return db.transaction("r", [db.diensten, db.blokken, db.wagendiensten], async () => {
+      const [diensten, blokken, wagens] = await Promise.all([
+        db.diensten.orderBy("datum").toArray(),
+        db.blokken.toArray(),
+        db.wagendiensten.toArray(),
+      ]);
+      const wagenPerBlok = new Map(wagens.map((w) => [w.blokId, w]));
+      const perDienst = new Map<string, BlokCompleet[]>();
+      for (const blok of blokken) {
+        const compleet: BlokCompleet = { ...blok, wagendienst: wagenPerBlok.get(blok.id) };
+        const lijst = perDienst.get(blok.dienstId);
+        if (lijst) lijst.push(compleet);
+        else perDienst.set(blok.dienstId, [compleet]);
+      }
+      return diensten.map((dienst) => ({ dienst, blokken: sorteerBlokken(perDienst.get(dienst.id) ?? [], dienst) }));
+    });
+  }
+
+  haalAlleDiensten() {
+    if (!this.alleDiensten) {
+      const laden = this.leesAlles();
+      this.alleDiensten = laden;
+      // Mislukt het lezen, dan niet onthouden: de volgende keer opnieuw proberen.
+      laden.catch(() => {
+        if (this.alleDiensten === laden) this.alleDiensten = undefined;
+      });
+    }
+    return this.alleDiensten;
   }
 
   dienstOpDatum(datum: string) {
@@ -419,6 +462,22 @@ export class DexieOpslag implements Opslag {
       return { diensten: g.diensten.length, logboekToegevoegd: nieuw.length, logboekAfwijkend: afwijkend.length };
     });
   }
+}
+
+// Elke schrijfactie gooit de onthouden lijst met diensten meteen weg (naast de automatische melding van
+// de database zelf), zodat een scherm dat direct daarna opent altijd de nieuwste gegevens leest.
+const SCHRIJVEN = ["rondWelkomAf", "bewaarTarief", "bewaarDienst", "bewaarGwn", "verwijderDienst", "zetBackupTerug"] as const;
+for (const naam of SCHRIJVEN) {
+  const proto = DexieOpslag.prototype as unknown as Record<string, (...args: unknown[]) => Promise<unknown>>;
+  const origineel = proto[naam];
+  proto[naam] = async function (this: { wisCache(): void }, ...args: unknown[]) {
+    this.wisCache();
+    try {
+      return await origineel.apply(this, args);
+    } finally {
+      this.wisCache();
+    }
+  };
 }
 
 export const opslag: Opslag = new DexieOpslag(new OmloopDatabase());

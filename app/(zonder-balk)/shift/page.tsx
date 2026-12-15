@@ -198,7 +198,7 @@ function Dienst({
 
       {/* Hoofdkaart: blauw = uren en rooster */}
       <Kaart kleur="blauw" groot>
-        <p className="dot text-[min(2.625rem,10.5vw)] leading-none whitespace-nowrap">
+        <p className="dot text-[min(2.25rem,9.6vw)] leading-none whitespace-nowrap">
           {minNaarTijd(dienst.vanMin)}<span className="pijl" aria-label="tot">→</span>{minNaarTijd(dienst.totMin)}
         </p>
 

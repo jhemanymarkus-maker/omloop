@@ -77,7 +77,7 @@ export default function OverzichtPagina() {
                 <h2 className="text-[15px] font-medium">
                   {t.uren} · {t.aantal(totaal.aantalDiensten)}
                 </h2>
-                <p className="dot mt-2 mb-2 text-[min(2.25rem,10vw)] leading-none">{duurTekst(totaal.gewerkteMin)}<span className="eenheid">u</span></p>
+                <p className="dot mt-2 mb-2 text-[min(2rem,9vw)] leading-none">{duurTekst(totaal.gewerkteMin)}<span className="eenheid">u</span></p>
                 <dl>
                   <Regel label={t.gewerkt} waarde={duurTekst(totaal.gewerkteMin)} sterk />
                   <Regel label={t.rijtijd} waarde={duurTekst(totaal.rijMin)} />
@@ -89,7 +89,7 @@ export default function OverzichtPagina() {
               </Kaart>
               <Kaart kleur="oranje">
                 <h2 className="text-[15px] font-medium">{t.geld}</h2>
-                <p className="mt-2 mb-2 text-[min(2.25rem,10vw)] leading-none"><DotBedrag cent={totaal.totaalCent} /></p>
+                <p className="mt-2 mb-2 text-[min(2rem,9vw)] leading-none"><DotBedrag cent={totaal.totaalCent} /></p>
                 <dl>
                   <Regel label={t.zonderToeslag} waarde={bedragTekst(totaal.basisCent)} />
                   <Regel label={t.toeslag} waarde={bedragTekst(totaal.toeslagCent)} />

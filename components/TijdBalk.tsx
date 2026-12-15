@@ -16,7 +16,7 @@ export const BLOK_KLEUR: Record<BlokSoort, string> = {
 export function TijdBalk({ blokken }: { blokken: BlokCompleet[] }) {
   if (blokken.length === 0) return null;
   return (
-    <div aria-hidden="true" className="mt-4 flex h-2.5 gap-[2px]" title={nl.shift.tijdlijn}>
+    <div aria-hidden="true" className="mt-3 flex h-2 gap-[2px]" title={nl.shift.tijdlijn}>
       {blokken.map((blok) => (
         <span
           key={blok.id}

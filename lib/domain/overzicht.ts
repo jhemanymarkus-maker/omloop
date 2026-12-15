@@ -7,7 +7,13 @@ import { datumPlusDagen } from "./tijd";
 
 export type BerekendeDienst = DienstCompleet & { berekening: Berekening };
 
-export function berekenDiensten(lijst: DienstCompleet[], loopMeetellen: boolean) {
+type Uitkomst = { rijen: BerekendeDienst[]; mislukt: number };
+// Dezelfde lijst (zoals de opslag die hergebruikt) met dezelfde instelling hoeft maar één keer doorgerekend.
+const onthouden = new WeakMap<DienstCompleet[], Map<boolean, Uitkomst>>();
+
+export function berekenDiensten(lijst: DienstCompleet[], loopMeetellen: boolean): Uitkomst {
+  const bewaard = onthouden.get(lijst)?.get(loopMeetellen);
+  if (bewaard) return bewaard;
   const rijen: BerekendeDienst[] = [];
   let mislukt = 0;
   for (const item of lijst) {
@@ -15,7 +21,11 @@ export function berekenDiensten(lijst: DienstCompleet[], loopMeetellen: boolean)
     if (uitkomst.ok) rijen.push({ ...item, berekening: uitkomst });
     else mislukt += 1;
   }
-  return { rijen, mislukt };
+  const resultaat = { rijen, mislukt };
+  const perInstelling = onthouden.get(lijst) ?? new Map<boolean, Uitkomst>();
+  perInstelling.set(loopMeetellen, resultaat);
+  onthouden.set(lijst, perInstelling);
+  return resultaat;
 }
 
 export const binnenPeriode = (rijen: BerekendeDienst[], { van, tot }: Periode) =>

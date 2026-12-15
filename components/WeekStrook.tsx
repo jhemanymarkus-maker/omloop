@@ -33,7 +33,7 @@ function Vak({
   opKies: () => void;
 }) {
   const nummer = Number(dag.datum.slice(8));
-  const vorm = `flex min-h-[5.25rem] w-full flex-col items-center gap-0.5 rounded-[20px] border bg-kaart pt-1.5 pb-1 ${
+  const vorm = `flex min-h-[4.5rem] w-full flex-col items-center gap-0 rounded-[18px] border bg-kaart pt-1 pb-1 ${
     vandaag ? "border-2 border-primair-tekst" : "border-rand"
   } ${gekozen ? "!border-primair !bg-primair text-op-primair [&_*]:!text-op-primair" : ""}`;
   const klein = "text-[min(0.6875rem,12px)] leading-tight";
@@ -152,7 +152,7 @@ export function WeekCarrousel({
         vingerOp.current = false;
         bijScrollen();
       }}
-      className="carrousel -mx-4 flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain py-1"
+      className="carrousel -mx-4 flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain py-0.5"
     >
       {weken.map((week) => (
         <div

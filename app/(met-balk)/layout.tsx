@@ -8,7 +8,7 @@ export default function MetBalkLayout({ children }: { children: ReactNode }) {
     <ProfielPoort>
       <ToevoegenProvider>
         <main
-          className="mx-auto w-full max-w-md px-4 pt-[calc(env(safe-area-inset-top)+1.5rem)]"
+          className="mx-auto w-full max-w-md px-4 pt-[calc(env(safe-area-inset-top)+0.75rem)]"
           style={{ paddingBottom: "var(--balk-ruimte)" }}
         >
           {children}

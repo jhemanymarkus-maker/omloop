@@ -50,7 +50,7 @@ export function Kaart({
   groot = false,
   ...rest
 }: { children: ReactNode; className?: string; kleur?: KaartKleur; groot?: boolean } & HTMLAttributes<HTMLElement>) {
-  const vorm = groot ? "rounded-[36px] p-5" : "rounded-[28px] p-[18px]";
+  const vorm = groot ? "rounded-[28px] p-4" : "rounded-[24px] p-4";
   const vlak = kleur ? `kaart-kleur kaart-${kleur}` : "glasrand glaskaart";
   return (
     <section className={`border border-rand ${vorm} ${vlak} ${className}`} {...rest}>
@@ -62,9 +62,9 @@ export function Kaart({
 // Een regel met links een omschrijving en rechts de waarde.
 export function Regel({ label, waarde, sterk = false }: { label: string; waarde: string; sterk?: boolean }) {
   return (
-    <div className={`flex flex-wrap items-baseline justify-between gap-x-3 py-1.5 ${sterk ? "font-semibold" : ""}`}>
+    <div className={`grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-3 py-1 text-[15px] ${sterk ? "font-semibold" : ""}`}>
       <dt className={sterk ? "" : "text-tekst-zacht"}>{label}</dt>
-      <dd className="tabular-nums">{waarde}</dd>
+      <dd className="text-right tabular-nums">{waarde}</dd>
     </div>
   );
 }
