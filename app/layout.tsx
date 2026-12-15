@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from "next";
 import { Space_Grotesk } from "next/font/google";
 import type { ReactNode } from "react";
 import { AppStart } from "@/components/AppStart";
+import { SectieKleur } from "@/components/SectieKleur";
+import { Suspense } from "react";
 import { nl } from "@/lib/i18n/nl";
 import { themaStartScript } from "@/lib/thema";
 import "./globals.css";
@@ -42,6 +44,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       </head>
       <body>
         <AppStart />
+        <Suspense fallback={null}>
+          <SectieKleur />
+        </Suspense>
         {children}
       </body>
     </html>

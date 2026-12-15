@@ -1,7 +1,10 @@
 // Service worker: bewaart de app op het toestel, zodat die ook zonder internet opent.
 // Roostergegevens staan los hiervan in IndexedDB en komen hier nooit langs.
 
-const CACHE = "omloop-v9";
+// Elke deployment registreert deze service worker met ?v=<versie>. Daardoor ziet de telefoon
+// bij elke nieuwe versie een nieuwe service worker, die direct de nieuwe pagina's ophaalt.
+const VERSIE = new URL(self.location.href).searchParams.get("v") || "basis";
+const CACHE = `omloop-${VERSIE}`;
 
 // Elke pagina van de app. tests/sw.test.ts controleert of deze lijst compleet is.
 const PAGINAS = [

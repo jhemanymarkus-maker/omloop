@@ -4,21 +4,23 @@ import { PaginaKop } from "@/components/Onderdelen";
 import { nl } from "@/lib/i18n/nl";
 
 const REGELS = [
-  { href: "/overzicht", titel: nl.menu.overzicht, uitleg: nl.menu.overzichtUitleg, Icon: IconGrafiek, premium: false },
-  { href: "/reiskosten", titel: nl.menu.reiskosten, uitleg: nl.menu.reiskostenUitleg, Icon: IconReis, premium: false },
-  { href: "/agenda", titel: nl.menu.agenda, uitleg: nl.menu.agendaUitleg, Icon: IconKalender, premium: false },
-  { href: "/instellingen", titel: nl.menu.instellingen, uitleg: nl.menu.instellingenUitleg, Icon: IconSchuifjes, premium: false },
+  { href: "/overzicht", titel: nl.menu.overzicht, uitleg: nl.menu.overzichtUitleg, Icon: IconGrafiek, premium: false, kleur: "kaart-oranje" },
+  { href: "/reiskosten", titel: nl.menu.reiskosten, uitleg: nl.menu.reiskostenUitleg, Icon: IconReis, premium: false, kleur: "kaart-roze" },
+  { href: "/agenda", titel: nl.menu.agenda, uitleg: nl.menu.agendaUitleg, Icon: IconKalender, premium: false, kleur: "kaart-blauw" },
+  { href: "/instellingen", titel: nl.menu.instellingen, uitleg: nl.menu.instellingenUitleg, Icon: IconSchuifjes, premium: false, kleur: "kaart-paars" },
 ];
 
 export default function MenuPagina() {
   return (
     <>
       <PaginaKop titel={nl.menu.titel} />
-      <ul className="overflow-hidden rounded-[1.75rem] border border-rand bg-kaart">
-        {REGELS.map(({ href, titel, uitleg, Icon, premium }) => (
+      <ul className="glasrand glaskaart overflow-hidden rounded-[32px] border border-rand">
+        {REGELS.map(({ href, titel, uitleg, Icon, premium, kleur }) => (
           <li key={href} className="border-b border-rand last:border-b-0">
-            <Link href={href} className="flex min-h-16 items-center gap-3 px-4 py-3">
-              <Icon width={24} height={24} className="shrink-0 text-tekst-zacht" />
+            <Link href={href} className="indrukbaar flex min-h-[72px] items-center gap-3 px-4 py-3">
+              <span aria-hidden="true" className={`kaart-kleur ${kleur} grid size-11 shrink-0 place-items-center rounded-2xl border`}>
+                <Icon width={22} height={22} />
+              </span>
               <span className="min-w-0 flex-1">
                 <span className="flex items-center gap-1.5 font-semibold">
                   {titel}

@@ -51,7 +51,7 @@ export function Kaart({
   ...rest
 }: { children: ReactNode; className?: string; kleur?: KaartKleur; groot?: boolean } & HTMLAttributes<HTMLElement>) {
   const vorm = groot ? "rounded-[44px] p-[22px]" : "rounded-[32px] p-5";
-  const vlak = kleur ? `kaart-kleur kaart-${kleur}` : "glasrand bg-kaart";
+  const vlak = kleur ? `kaart-kleur kaart-${kleur}` : "glasrand glaskaart";
   return (
     <section className={`border border-rand ${vorm} ${vlak} ${className}`} {...rest}>
       {children}

@@ -57,7 +57,7 @@ export function AppStart() {
 
     if ("serviceWorker" in navigator && process.env.NODE_ENV === "production") {
       navigator.serviceWorker
-        .register("/sw.js")
+        .register(`/sw.js?v=${encodeURIComponent(VERSIE)}`)
         .then((registratie) => {
           // Niet bij elke start alles opnieuw downloaden: alleen bij een nieuwe versie,
           // of als de laatste keer langer dan een dag geleden is. En pas als de app al open staat.
@@ -70,7 +70,26 @@ export function AppStart() {
         .catch(() => undefined);
     }
 
-    return () => systeem.removeEventListener("change", bijWijziging);
+    // Nieuwe versie actief geworden? Als de app net geopend is, één keer herladen, zodat je
+    // meteen de nieuwe versie ziet. Later niet meer, om niet midden in iets te herladen.
+    const geopend = Date.now();
+    const hadController = "serviceWorker" in navigator && !!navigator.serviceWorker.controller;
+    const bijNieuweVersie = () => {
+      if (!hadController || Date.now() - geopend > 20_000) return;
+      try {
+        if (sessionStorage.getItem("omloop-herladen")) return;
+        sessionStorage.setItem("omloop-herladen", "1");
+      } catch {
+        return;
+      }
+      window.location.reload();
+    };
+    if ("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("controllerchange", bijNieuweVersie);
+
+    return () => {
+      systeem.removeEventListener("change", bijWijziging);
+      if ("serviceWorker" in navigator) navigator.serviceWorker.removeEventListener("controllerchange", bijNieuweVersie);
+    };
   }, []);
 
   return null;
