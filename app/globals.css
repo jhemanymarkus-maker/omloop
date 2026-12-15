@@ -127,8 +127,9 @@ body {
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
-  overflow-wrap: break-word;
-  hyphens: auto;
+  overflow-wrap: break-word; /* alleen als een woord echt niet past; dan zonder streepje */
+  hyphens: manual;
+  text-wrap: pretty;
 }
 
 :focus-visible {

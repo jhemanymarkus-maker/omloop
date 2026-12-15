@@ -43,6 +43,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <script dangerouslySetInnerHTML={{ __html: themaStartScript }} />
       </head>
       <body>
+        {/* Zolang de statusbalk van de telefoon boven de inhoud ligt: een kap, zodat er niets onder de klok schuift. */}
+        <div aria-hidden="true" className="pointer-events-none fixed inset-x-0 top-0 z-40 h-[env(safe-area-inset-top)] bg-bg" />
         <AppStart />
         <Suspense fallback={null}>
           <SectieKleur />

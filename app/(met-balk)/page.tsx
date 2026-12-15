@@ -28,13 +28,18 @@ const t = nl.home;
 const tijden = (van: number, tot: number) => `${minNaarTijd(van)} - ${minNaarTijd(tot)}`;
 
 // Een rij "label | waarde" in een vaste kolom: alles staat strak onder elkaar, ook als een tekst afbreekt.
-function Gegevens({ rijen }: { rijen: { label: string; waarde: string; sterk?: boolean }[] }) {
+type GegevensRij = { label: string; waarde: string; sterk?: boolean; onder?: string };
+
+function Gegevens({ rijen }: { rijen: GegevensRij[] }) {
   return (
     <dl className="mt-3 grid grid-cols-[4.25rem_minmax(0,1fr)] gap-x-3 gap-y-0.5 text-[14px] leading-5">
       {rijen.map((r) => (
         <div key={r.label + r.waarde} className="contents">
           <dt className="whitespace-nowrap text-white/75 tabular-nums">{r.label}</dt>
-          <dd className={r.sterk ? "font-semibold" : ""}>{r.waarde}</dd>
+          <dd className={r.sterk ? "font-semibold" : ""}>
+            {r.waarde}
+            {r.onder && <span className="block text-[13px] font-normal text-white/80">{r.onder}</span>}
+          </dd>
         </div>
       ))}
     </dl>
@@ -50,7 +55,7 @@ function DienstKaart({ huidig, nu, locaties }: { huidig: HuidigeDienst; nu: Nu; 
     { label: t.labelDienst, waarde: dienst.dienstnummer, sterk: true },
     ...(dienst.opkomstlocatie ? [{ label: t.labelOpkomst, waarde: plaatsTekst(dienst.opkomstlocatie, locaties) }] : []),
     ...(aanloop
-      ? [{ label: minNaarTijd(aanloop.vanMin), waarde: `${nl.shift.aanloopTitel[aanloop.soort]} · ${plaatsTekst(aanloop.locatie, locaties)}`, sterk: true }]
+      ? [{ label: minNaarTijd(aanloop.vanMin), waarde: nl.shift.aanloopTitel[aanloop.soort], sterk: true, onder: plaatsTekst(aanloop.locatie, locaties) }]
       : []),
   ];
 
