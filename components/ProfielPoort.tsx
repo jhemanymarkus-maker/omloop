@@ -7,10 +7,14 @@ import { SlotScherm } from "@/components/SlotScherm";
 import { nl } from "@/lib/i18n/nl";
 import { useOpSlot } from "@/lib/slot";
 
+// Onthoudt dat het profiel al gecontroleerd is, zodat wisselen tussen schermen met en zonder
+// onderbalk niet opnieuw wacht op de database.
+let profielBekend = false;
+
 // Laat de schermen pas zien als er een profiel is; anders naar het welkomstscherm.
 export function ProfielPoort({ children }: { children: ReactNode }) {
   const router = useRouter();
-  const [staat, setStaat] = useState<"laden" | "klaar" | "fout">("laden");
+  const [staat, setStaat] = useState<"laden" | "klaar" | "fout">(profielBekend ? "klaar" : "laden");
   const opSlot = useOpSlot(); // Face ID-slot: eerst ontgrendelen
 
   useEffect(() => {
@@ -19,7 +23,10 @@ export function ProfielPoort({ children }: { children: ReactNode }) {
       .haalGebruiker()
       .then((gebruiker) => {
         if (afgebroken) return;
-        if (gebruiker) setStaat("klaar");
+        if (gebruiker) {
+          profielBekend = true;
+          setStaat("klaar");
+        }
         else router.replace("/welkom");
       })
       .catch(() => {

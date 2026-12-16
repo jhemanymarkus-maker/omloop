@@ -49,7 +49,7 @@ export function VasteActies({ children }: { children: ReactNode }) {
   return (
     // De balk loopt door tot de onderrand van het scherm (de marge onderin de pagina wordt opgeheven) en
     // vervaagt naar boven. De achtergrond is onderaan dicht, zodat er geen tekst achter de knop schijnt.
-    <div className="sticky bottom-0 z-10 -mx-4 -mb-[calc(env(safe-area-inset-bottom)+1.5rem)] mt-6 flex flex-col gap-2 bg-gradient-to-t from-bg/80 from-40% to-transparent px-4 pt-6 pb-[calc(env(safe-area-inset-bottom)+0.75rem)]">
+    <div className="sticky bottom-0 z-10 -mx-4 -mb-[calc(env(safe-area-inset-bottom)+1.5rem)] mt-auto flex flex-col gap-2 bg-gradient-to-t from-bg/80 from-40% to-transparent px-4 pt-6 pb-[calc(env(safe-area-inset-bottom)+0.75rem)]">
       {children}
     </div>
   );

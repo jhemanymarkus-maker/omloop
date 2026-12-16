@@ -87,6 +87,18 @@ async function eerstUitCache(request) {
   return antwoord;
 }
 
+// Schermwisselingen in de app halen geen volledige pagina op, maar een klein "RSC"-bestand.
+// Dat bewaren we ook: de eerste keer van het netwerk, daarna direct van het toestel.
+// Veilig, want de cache hoort bij één versie van de app en roostergegevens zitten er niet in.
+async function schermwissel(request) {
+  const cache = await caches.open(CACHE);
+  const opgeslagen = await cache.match(request, { ignoreVary: true });
+  if (opgeslagen) return opgeslagen;
+  const antwoord = await fetch(request);
+  if (antwoord.ok) await cache.put(request, antwoord.clone());
+  return antwoord;
+}
+
 // De opgeslagen pagina komt direct, dus de app opent meteen, ook met slecht bereik.
 async function pagina(request) {
   const cache = await caches.open(CACHE);
@@ -124,7 +136,9 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin || url.pathname.startsWith("/api/")) return;
 
-  if (request.mode === "navigate") {
+  if (request.headers.get("RSC")) {
+    event.respondWith(schermwissel(request));
+  } else if (request.mode === "navigate") {
     event.respondWith(pagina(request));
   } else if (url.pathname.startsWith("/_next/static/") || BESTANDEN.includes(url.pathname)) {
     event.respondWith(eerstUitCache(request));
